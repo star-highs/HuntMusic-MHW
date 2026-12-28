@@ -1,4 +1,4 @@
-# Optional online check against the private GitHub repository. No installation.
+# Optional online check against the public stable release. No installation.
 # The isolated host must have the expected filename for the real helper PID check.
 param([switch]$Local)
 $ErrorActionPreference='Stop'
@@ -42,8 +42,8 @@ try {
     if(!$probe.WaitForExit(60000)){throw 'Updater host timed out'}
     Write-Output $stdout.GetAwaiter().GetResult().TrimEnd()
     if($probe.ExitCode -eq 2){throw 'GitHub networking failed in the anonymous check'}
-    if($probe.ExitCode -eq 3){throw 'Anonymous GitHub rate limit reached. Private 404 assertion remains unverified.'}
-    if($probe.ExitCode){throw "Unexpected private release status, host code $($probe.ExitCode)"}
+    if($probe.ExitCode -eq 3){throw 'Anonymous GitHub rate limit reached. Check again later.'}
+    if($probe.ExitCode){throw "Unexpected stable release status, host code $($probe.ExitCode)"}
 } finally {
     if(!$probe.HasExited){$probe.Kill($true);$probe.WaitForExit()}
     $probe.Dispose()

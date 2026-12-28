@@ -159,7 +159,7 @@ internal sealed class BootWindow : Form
         output.Text = body;
         output.Select(0,0);
         output.ScrollToCaret();
-        status.Text = "只读检查，未上传。仍未解决请把报告反馈给仓库作者。私有测试期间可通过原测试渠道联系。";
+        status.Text = "只读检查，未上传。仍无法启动时，请先核对报告内容，再点「向仓库作者反馈」。";
         SetBusy(false);
     }
 

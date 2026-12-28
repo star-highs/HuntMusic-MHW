@@ -1,4 +1,4 @@
-// Opt-in integration probe for the private repository. Do not call install.
+// Opt-in integration probe for the public stable channel. Do not call install.
 // The helper validates the host process name and path before its first message.
 using System;
 using System.Collections.Generic;
@@ -72,7 +72,7 @@ internal static class UpdaterHostProbe {
         if(messages.Count!=2||messages[0]!="checking")return 1;
         if(messages[1]=="network")return 2;
         if(messages[1]=="limited")return 3;
-        if(messages[1]!="private")return 1;
+        if(messages[1]!="latest"&&messages[1]!="available")return 1;
         Console.WriteLine("PASS anonymous release check, native status delivery and no installation");
         return 0;
     }

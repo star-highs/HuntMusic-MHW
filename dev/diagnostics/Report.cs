@@ -60,7 +60,7 @@ internal sealed class BootReport
         lines.AppendLine(report.Title);
         foreach (string advice in install.Lua) lines.AppendLine("· " + advice);
         lines.AppendLine("仍无法启动，请将本报告、故障时间和复现步骤反馈给仓库作者 star-highs。");
-        lines.AppendLine("反馈入口  " + Issues + "（若无访问权限，请通过原测试渠道联系）");
+        lines.AppendLine("反馈入口  " + Issues + "（发布前请检查并遮挡个人信息）");
         lines.AppendLine(log.ToString());
         foreach (string s in tips) lines.AppendLine("· " + s);
         Action<string,IEnumerable<string>> section = (name,items) => {

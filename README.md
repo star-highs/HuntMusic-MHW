@@ -1,28 +1,27 @@
 # 弦月听风 MHW · 联机增强版
 
-## ⚠ 启动失败、黑屏或闪退？先运行「弦月听风-启动检查.exe」
+在《怪物猎人：世界 / 冰原》里听歌、看歌词，和队友一起点歌。支持网易云音乐、QQ 音乐和哔哩哔哩，也可以跟随网易云 Windows 客户端播放。
 
-**退出游戏，双击游戏根目录的「弦月听风-启动检查.exe」。如果仍无法解决，请把检查报告、闪退时间和复现步骤反馈给[本仓库作者 star-highs](https://github.com/star-highs/HuntMusic-MHW/issues/new)。** 私有测试期间若打不开反馈页面，请通过收到测试包的渠道联系作者。
+## 特别感谢原作者 **-白芷香-**
 
-1. 放在 MonsterHunterWorld.exe 旁时会自动检查。也可单独解压运行，点「选择游戏文件」选中 MonsterHunterWorld.exe。工具只读检查，不会启动游戏、修改文件或自动上传。
-2. **装过 LuaEngine 请重点检查。** 若提示冲突，先备份，再临时停用 LuaEngine 及依赖它的模组，通过 Steam 重试。手动安装可将 nativePC\plugins\LuaEngine.dll 移到游戏目录外保留。只改成 LuaEngine.bak.dll 仍可能被加载。不要删除脚本或存档。
-3. 按报告建议处理后点「重新检查」。仍闪退可勾选「附上近 24 小时 MHW 故障事件」，再点「复制报告」或「保存报告」。发送前请核对内容，无需发送登录信息、存档或整个日志目录。
+**-白芷香-** 创作了《弦月听风》，让猎人们能在狩猎途中听歌、在游戏场景中看到歌词，也能和队友一起分享喜欢的音乐。感谢原作者为播放器、世界歌词和联机功能投入的心血，以及对联机增强版继续开发的授权与支持。
 
-在《怪物猎人：世界 / 冰原》内浏览网易云音乐、QQ 音乐和哔哩哔哩，切换平台时保留当前播放、暂停状态和队列。支持个人与弹幕双源点歌、一起听、混响、曲目 HUD、世界歌词，也可以只跟随网易云 Windows 客户端。
-
-基于 **-白芷香-** 的[《弦月听风》](https://www.bilibili.com/video/BV1T4UyzVEC2/)经许可继续开发。本分支从联机版和双源测试版 5 延续，合入原作 v1.3.11 的部分改进，使用独立版本号。感谢原作者提供播放器、歌词渲染、联机功能和兼容修订。
+欢迎到哔哩哔哩观看 [**《弦月听风》原作介绍**](https://www.bilibili.com/video/BV1T4UyzVEC2/)，支持原作者。联机增强版由本仓库独立维护，使用单独的版本号。
 
 ## 安装
 
-准备 Windows x64、**.NET 8、9、10、11 中任一完整的 x64 桌面运行时**、[WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) 和适配当前游戏版本的 [Stracker’s Loader](https://www.nexusmods.com/monsterhunterworld/mods/1982)。首次安装推荐在[微软 .NET 10 下载页](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)选择「.NET 桌面运行时」下的 Windows x64。无需装齐四个版本。整包沿用原作者的跨主版本配置和本分支的 AR3 自动补药兼容核心，不要混装多套 SPL。
+1. **准备环境**　Windows x64 需要 [Stracker’s Loader](https://www.nexusmods.com/monsterhunterworld/mods/1982)、[WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) 和 [.NET 桌面运行时 x64](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)。.NET 8 至 11 装一个即可，首次安装推荐 10。
+2. **下载整包**　从[最新正式版](https://github.com/star-highs/HuntMusic-MHW/releases/latest)下载文件名带 **Full** 的 ZIP。16∶9 和 21∶9 共用一包，已含 SPL 前置。
+3. **解压并启动**　退出游戏，备份同名文件，把 ZIP 里的 `nativePC`、`winmm.dll` 和 `弦月听风-启动检查.exe` 放到 `MonsterHunterWorld.exe` 旁。进入据点后按提示保存菜单键，默认 **Home**，没有 Home 键可选 **Ctrl + M**。
 
-从 [Releases](https://github.com/star-highs/HuntMusic-MHW/releases) 取文件名带 **Full** 的 ZIP。两个画幅共用一包。退出游戏并备份将要覆盖的同名文件，尤其是已有的 winmm.dll 和 Loader 目录。其他 Mod 使用不同版本的共享前置时，先确认兼容性。
+使用模组管理器时，停用旧音乐包和重复的 SPL，再导入 Full。若只部署了 `nativePC`，请手动补上根目录的两个文件。升级时保留 `HuntMusicData`。
 
-**正在参加 rc.1 → rc.2 菜单更新测试的用户，请先保留 rc.1。** 按[私有更新测试说明](docs/UPDATE.md#私有更新测试)安装专用入口后，在「设置」点「一键更新」。提前安装 rc.2 整包会跳过本次测试。
+## ⚠ 启动失败、黑屏或闪退？先运行「弦月听风-启动检查.exe」
 
-- **手动安装**　把 ZIP 根层的 winmm.dll、nativePC 和弦月听风-启动检查.exe 放到 MonsterHunterWorld.exe 旁边。已有测试版 5 或 rc.1 时备份再覆盖同名文件，保留 HuntMusicData、自动补药和 BetterINQ。旧启动前检查版的 HuntMusicStart.exe 只检测 .NET 8，请直接从 Steam 启动游戏。
-- **模组管理器**　停用旧音乐包及重复的 SPL，导入整包，确认同时部署了根目录文件与 nativePC。若管理器只部署 nativePC，需手动放置 winmm.dll 和启动检查程序。管理器重新部署可能恢复旧文件，更新后请同步换成新版整包。
-- **回退**　完全退出游戏。管理器停用新版并恢复原配置。手动安装按备份恢复同名文件，移除仅新版引入的文件。不要删除整个 nativePC 或播放器数据目录。
+**退出游戏，双击游戏根目录的启动检查程序。** 放在其他位置时，点「选择游戏文件」并选中 `MonsterHunterWorld.exe`。程序只读检查，不会自动上传报告。
+
+- **装过 LuaEngine**　若提示冲突，先备份，再临时停用 LuaEngine 和依赖它的模组，通过 Steam 重试。手动安装可将 `nativePC\plugins\LuaEngine.dll` 暂时移到游戏目录外。保留脚本和存档。
+- **仍然无法启动**　勾选「附上近 24 小时 MHW 故障事件」，点「复制报告」或「保存报告」，将报告、闪退时间和复现步骤[反馈给仓库作者 star-highs](https://github.com/star-highs/HuntMusic-MHW/issues/new)。提交前请遮挡个人信息，无需发送登录信息或整个日志目录。
 
 ## 第一次使用
 
@@ -48,22 +47,22 @@
 
 ## 一键更新与恢复
 
-打开「设置」可以看到当前版本。「检查版本」只查询版本。直接点「一键更新」会检查 GitHub 最新稳定版、下载并校验。看到「已准备好」后，正常保存并完全退出游戏，等 HuntMusicUpdater.exe 结束再重开。在设置中核对版本和安装结果。首次从测试版 5 升级用 Full，Update 留给更新器。
+在菜单的「设置」中点击 **一键更新**。看到「已准备好」后，正常保存并退出游戏。等 HuntMusicUpdater.exe 结束再启动，在设置中核对新版本。只想查看版本时点「检查版本」即可。
 
-更新器只替换自有的 7 个文件，保留登录、歌单、热键、HUD、SPL 和其他 Mod。它不会修改管理器里的源包。若管理器会在启动时重新部署，请同步导入新版 Full。测试仓库保持私有期间，匿名检查会提示私有或暂无稳定版。候选版不进入稳定更新通道。
+更新器通过 GitHub 下载最新正式版，校验后备份并替换播放器文件，保留账号、歌单、热键和其他 Mod。共享前置和独立启动检查程序随 Full 整包更新。使用管理器时请同步更换源包，以免下次部署覆盖新版。
 
-安装失败会尝试自动恢复。若出现「自动回滚失败」，请退出游戏和管理器。游戏目录下 .HuntMusicUpdates 里的 pending.txt 记录本次子目录名。将该子目录 backup 下的 nativePC 按原路径复制回游戏目录，用同级 backup.sha256 逐项核对。确认 7 件都一致后将 pending.txt 和 result.txt 改名留存。若备份不全，请重新安装上一版 Full。详见[更新与回退](docs/UPDATE.md)。
+安装失败会自动尝试恢复。若提示「自动回滚失败」，请先退出游戏和管理器，按[更新与回退说明](docs/UPDATE.md)恢复备份。
 
 ## 常见问题
 
 - 日志出现 0x80008083，先检查 hostfxr.dll 和 DOTNET_ROOT_X64 指向。出现 0x80008096，检查桌面及基础运行时是否配套，以及 SPL 的 SharpPluginLoader.runtimeconfig.json 是否被旧版覆盖。修复后完全退出并重开 Steam，再看新日志时间。
-- 据点没有自动弹窗，查看上述日志是否加载 Core 和 HuntMusicWorld。核对游戏前台、当前快捷键与 INI 路径。独占全屏可能挡住独立登录窗口。
+- 据点没有自动弹窗，查看 `nativePC\plugins\CSharp\Loader\SharpPluginLoader.log` 是否加载 Core 和 HuntMusicWorld。核对游戏前台、当前快捷键与 INI 路径。独占全屏可能挡住独立登录窗口。
 - 21∶9 会根据游戏画幅配置、窗口和有效投影调整。切换分辨率后等待布局刷新。反馈偏移时请注明游戏分辨率、画幅、黑边和窗口模式。
 - 遇到无进度或不可播，顺序模式会先走适用的重试，再尝试下一首。整轮失败或登录失效时请检查账号和网络，重新选择曲目。主动暂停和单曲循环会留在当前曲目。
 - 同装自动补药时，加载日志中的 [HM-AR3] AutoReady loaded 表示兼容路径已启用。出发、读图和重开期间可能暂时隐藏绘制。
 
-## 版本与致谢
+## 版本与第三方致谢
 
-见[构建说明](BUILD.md)、[合并对照](docs/MERGE.md)和[验收清单](docs/TEST.md)。版本标签使用 v主版本.次版本.修订号，候选版追加 -rc.N。安装前可用 PowerShell 的 Get-FileHash -Algorithm SHA256 比对发布页校验清单。
+[更新记录](CHANGELOG.md) · [构建说明](BUILD.md) · [与原作的合并对照](docs/MERGE.md) · [验收清单](docs/TEST.md)
 
 感谢 [SharpPluginLoader](https://github.com/Fexty12573/SharpPluginLoader) 和 [Better-IN-Q](https://github.com/goldenplums2003/Better-IN-Q) 项目。保留原作及各依赖的权利和许可。SPL 的 MIT 声明位于 Loader/SharpPluginLoader-LICENSE.txt，WebView2 声明见 HuntMusicMod/LICENSE.txt。[Make Me a Hanzi](https://github.com/skishore/makemeahanzi) 的文鼎字形笔画数据按 HuntMusicMod/ARPHICPL.TXT 分发，详见随包说明。
