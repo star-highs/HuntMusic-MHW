@@ -32,14 +32,16 @@
 
 1. 完全退出游戏和管理器。若 HuntMusicUpdater.exe 仍在等待游戏结束，先等它退出。
 2. 打开游戏根目录下的 .HuntMusicUpdates。存在 pending.txt 时，打开它所记录的子目录。没有 pending.txt 而需要退回上版时，按日期找到对应安装目录。保留 backup 和 backup.sha256。
-3. 将 backup 下的 nativePC 复制回游戏根目录，只覆盖上表中的文件。若其中任一项缺失，用上一版 Full 恢复。使用管理器时也将源包切回相同版本。
+3. 将 backup 下的 nativePC 复制回游戏根目录。常规更新恢复上表中的七件。rc.1 私有入口测试还需恢复第八件 SharpPluginLoader.runtimeconfig.json，并按 added.sha256 核对新增的启动检查程序后将它移出游戏目录。若备份不全，用上一版 Full 恢复。使用管理器时也将源包切回相同版本。
 4. 在游戏根目录打开 PowerShell。下面的只读命令适用于有 pending.txt 的情况。它会把已恢复文件与备份时保存的 SHA-256 逐项比对。
 
 ```powershell
 $folder = Get-Content -LiteralPath .HuntMusicUpdates\pending.txt -Raw
 if ($folder -notmatch '^\d{8}-\d{6}-[0-9a-f]{32}$') { throw '备份编号无效' }
 $lines = Get-Content -LiteralPath ".HuntMusicUpdates\$folder\backup.sha256" -Encoding UTF8
-if ($lines.Count -ne 7) { throw '备份清单不完整' }
+$trial = Test-Path -LiteralPath ".HuntMusicUpdates\$folder\added.sha256"
+$expected = if ($trial) { 8 } else { 7 }
+if ($lines.Count -ne $expected) { throw '备份清单不完整' }
 foreach ($line in $lines) {
     $hash, $file = $line -split '  ', 2
     if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $hash) { throw $file }
