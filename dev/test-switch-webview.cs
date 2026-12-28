@@ -99,11 +99,50 @@ class SwitchWebView {
         await WaitFor("library10()==='"+key+"'&&!document.body.classList.contains('locked')&&$('nick').textContent==='"+key+"'");
     }
     static void Route(string msg){
+        if(msg=="list:history"||msg=="list:historyMore"||msg=="list:later"){
+            Call(host,"Command",msg,(Action)(()=>{}));return;
+        }
         if(msg=="pauseweb"||msg.StartsWith("lystop:"))stops++;
         if(msg.StartsWith("platform:")||msg.StartsWith("track10:")||msg.StartsWith("qroute23:")||
             msg.StartsWith("bind:")||msg=="pauseweb"||msg=="play"||msg.StartsWith("mode:")||
             msg.StartsWith("seek:")||msg.StartsWith("vol:")||msg.StartsWith("lystart:")||msg.StartsWith("lystop:")){
             commands++;Call(host,"Command",msg,(Action)(()=>{}));
+        }
+    }
+    static async Task CheckPersonalLists(){
+        // Use the embedded Bilibili bridge and real cross-WebView transport.
+        // No account data, remote requests or media are needed for list rendering.
+        var web=(WebView2)Get(host,"web");
+        string bridge=(string)Get(host,"bridge");
+        var installed=await web.ExecuteScriptAsync(@"(()=>{
+          window.oldRun13=window.__huntRun8;
+          window.oldFetch13=window.fetch;
+          window.fetch=async url=>{
+            const u=new URL(url);
+            let data=null;
+            if(u.pathname==='/x/web-interface/nav')data={isLogin:true,mid:1002,uname:'bi'};
+            if(u.pathname==='/x/v2/history/toview')data={list:[{bvid:'BV1000000010',title:'待看',duration:90,videos:4}]};
+            if(u.pathname==='/x/web-interface/history/cursor')data={list:[{
+               title:'最近视频',author_name:'演示',duration:100,history:{business:'archive',bvid:'BV1000000001',page:2,part:'选集'}
+            }]};
+            return {ok:true,json:async()=>({code:data?0:-404,data})}
+          };
+          const run="+bridge+@";
+          run('state');
+          window.__huntRun8=c=>c==='sync'||c==='list:later'||c==='list:history'?run(c):oldRun13(c);
+          return true
+        })()");
+        if(installed!="true")throw new Exception("Bilibili fixture setup");
+        try{
+            await Js("document.querySelector('[data-tab=\"list:history\"]').click()");
+            await WaitFor("activePage?.route==='list:history'&&activePage.rows[0]?.[0]==='BV1000000001p2'");
+            await Js("document.querySelector('[data-tab=\"list:later\"]').click()");
+            await WaitFor("activePage?.route==='list:later'&&activePage.rows[0]?.[7]===4");
+            if(await Js("account==='1002'&&index===-1&&!cache.has('list:history')")!="true")
+                throw new Exception("Unexpected Bilibili playback or history cache");
+            Console.WriteLine("PASS embedded Bilibili history and watch later through WebView2");
+        }finally{
+            await web.ExecuteScriptAsync("window.__huntRun8=oldRun13;window.fetch=oldFetch13");
         }
     }
     static async Task Run(string start){
@@ -140,6 +179,7 @@ class SwitchWebView {
             timer.Start();
             await WaitFor("!document.body.classList.contains('locked')&&$('nick').textContent==='"+start+"'");
             if(start=="bi"){
+                await CheckPersonalLists();
                 var cloud=Call(host,"Service10","ne");
                 await (Task)Call(cloud,"EnsureLibrary10");
                 var view=(WebView2)Get(cloud,"web");

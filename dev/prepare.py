@@ -47,6 +47,17 @@ exec(read(dev/'stall13.py'))
 exec(read(dev/'keys13.py'))
 exec(read(dev/'aspect13.py'))
 exec(read(dev/'audio13.py'))
+exec(read(dev/'bili-pages.py'))
+version=read(root/'VERSION').strip()
+import re
+if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?', version):
+    raise ValueError('Invalid VERSION')
+put('Version.cs','[assembly:System.Reflection.AssemblyInformationalVersion("'+version+'")]\n'
+    'internal static partial class ReleaseInfo { internal const string Current="'+version+'"; }\n')
+p=sub(p,'else Command(message13,dismiss);','''else if(message13.StartsWith("update13:",StringComparison.Ordinal))UpdateCommand(message13);
+                else Command(message13,dismiss);''')
+ui=sub(ui,'e=>window.receiveSettings13?.(e.data)', 'e=>window.receiveUpdate13?.(e.data)||window.receiveSettings13?.(e.data)')
+coop+='<style>\n'+read(dev/'update13.css')+'\n</style><script>\n'+read(dev/'update13.js').replace('INIT_VERSION13',version)+'\n</script>\n'
 
 put('P.cs',p)
 put('W.cs',w)

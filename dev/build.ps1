@@ -30,8 +30,13 @@ $refs=Get-ChildItem $fx -Filter *.dll |Where-Object Name -match '^(System\.(Comp
 if($LASTEXITCODE){throw "World compile"}
 }
 if(!$OnlyWorld){
+$helper="$pm\HuntMusicUpdater.exe"
+& $csc /nologo /platform:x64 /t:exe /optimize /deterministic /r:System.IO.Compression.dll /r:System.Web.Extensions.dll "/out:$helper" Version.cs ../UpdateSource.cs ../UpdateInstall.cs ../UpdateRunner.cs
+if($LASTEXITCODE){throw "Updater compile"}
+$sha=(Get-FileHash $helper -Algorithm SHA256).Hash
+('internal static partial class ReleaseInfo { internal const string HelperSha="'+$sha+'"; }') | Set-Content -Encoding ASCII Helper.cs
 $res=$playerAssets | ForEach-Object {"/res:$PWD\$_,"+$_.Substring(4)}
-& $csc /nologo /t:library /platform:x64 /unsafe /optimize /deterministic /nowarn:0649 "/r:$mod\Microsoft.Web.WebView2.Core.dll" "/r:$mod\Microsoft.Web.WebView2.WinForms.dll" /r:System.Web.Extensions.dll /r:System.Security.dll $res "/out:$pm\HuntMusicPlayer.dll" P.cs ../HudBus.cs $extras
+& $csc /nologo /t:library /platform:x64 /unsafe /optimize /deterministic /nowarn:0649 "/r:$mod\Microsoft.Web.WebView2.Core.dll" "/r:$mod\Microsoft.Web.WebView2.WinForms.dll" /r:System.Web.Extensions.dll /r:System.Security.dll $res "/out:$pm\HuntMusicPlayer.dll" P.cs ../HudBus.cs Version.cs Helper.cs $extras
 if($LASTEXITCODE){throw "Player compile"}
 }
 if(!$OnlyWorld){& "$PSScriptRoot\probe.ps1";Set-Location "$PSScriptRoot\bin"}

@@ -31,6 +31,7 @@
   $('q').title=QQ?'搜索 QQ 音乐':'搜索当前平台，或输入「点歌 歌名 歌手」跨平台点歌';
  }
  function leave(){
+  closeHistory13();
   clearTimeout(identityTimer);
   clearTimeout(hoverTimer);clearTimeout(requestTimer);clearTimeout(slow24);
   toggleStyles(false);panel38(false);$('confirm').hidden=true;$('back').hidden=true;
@@ -88,6 +89,7 @@
   render({route,cards:[],rows:[],error:''})
  }
  update=s=>{
+  if(s.tick5||s.access17&&s.access17!=='ready')closeHistory13();
   if(s.library10){enter(s.library10);return}
   if(s.offset10!==undefined){if(!client7.active){ms24=s.offset10;display24()}return}
   if(s.background10){
@@ -111,6 +113,7 @@
    // different library. A matching route on another source is unrelated.
    if(m.page&&!m.page.error){
     const p=m.page;
+    if(!ownsPage13(p,key,saved?.account))return;
     tagRows10(p,key);
     if(queueSource10===key)extend32(p);
     if(saved&&saved.route===p.route){

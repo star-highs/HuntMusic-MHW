@@ -16,6 +16,8 @@ node ../library-test.cjs
 if($LASTEXITCODE){throw "library tests"}
 node ../wish-bili-test.cjs
 if($LASTEXITCODE){throw "video request tests"}
+node ../bili-history-test.cjs
+if($LASTEXITCODE){throw "Bilibili history and watch later tests"}
 & $csc /nologo /platform:x64 /out:test-pipe.exe ../test-pipe.cs
 if($LASTEXITCODE){throw "desktop pipe test build"}
 & $csc /nologo /platform:x64 /out:test-hud.exe ../test-hud.cs

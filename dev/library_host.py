@@ -6,6 +6,10 @@ p=sub(p,'internal bool Ready\n','internal bool AccountReady10\n')
 p=sub(p,'base.Controls.Add(p);','Root10.Controls.Add(p);',2)
 p=sub(p,'private async void Command(string cmd, Action dismiss)','private async void Dispatch10(string cmd, Action dismiss)')
 p=sub(p,'private void Post(string json)','private void SendPacket10(string json)')
+# Navigation or a concurrent command can initialize the bridge after Run's
+# first probe. Recheck in the destination document before assigning it.
+p=sub(p,'ExecuteScriptAsync("window.__huntRun8=" + bridge',
+        'ExecuteScriptAsync("if(typeof window.__huntRun8!==\'function\')window.__huntRun8=" + bridge')
 p=sub(p,'Post(text2);','PostCatalog10(text2);',2)
 p=sub(p,'Post(text);\n\t\t\t\t\t}\n\t\t\t\t\tpass++;','PostCatalog10(text);\n\t\t\t\t\t}\n\t\t\t\t\tpass++;')
 p=sub(p,'text2.StartsWith("{\\"guest17\\":true,")','text2.Contains("\\"guest17\\":true")')

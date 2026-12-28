@@ -40,7 +40,7 @@ pwsh -NoProfile -File dev/test-ar3.ps1
 若本机尚未安装 Playwright，可先执行 `npm install --no-save --no-package-lock playwright`。下列测试使用本机 Edge 和上一步从 DLL 导出的页面。
 
 ```powershell
-foreach ($test in 'library-switch-test','shelf-test','responsive-test','check','wishes-test','hud-test','client-art-test','stall13-test','keys-test','aspect-test') {
+foreach ($test in 'library-switch-test','shelf-test','responsive-test','check','wishes-test','hud-test','client-art-test','stall13-test','keys-test','aspect-test','update13-test','bili-pages-test') {
     node "dev/$test.cjs"
     if ($LASTEXITCODE) { throw $test }
 }
@@ -58,3 +58,7 @@ pwsh -NoProfile -File dev/test-update.ps1
 ```
 
 发布前核对版本、文件清单和压缩包 SHA-256，使用打包脚本生成的文件。保留 `dev/bin` 与 `local` 在本机，避免把开发缓存和账号目录带入安装包。
+
+在另一份干净检出中把 VERSION 改为 1.4.0，重新构建并打包。用 `pwsh -NoProfile -File dev/test-update.ps1 -StableFixture <1.4.0 的 Update ZIP 路径>` 可让测试程序额外处理真实二进制和本地模拟的发行元数据。该测试不访问网络。请先关闭实际游戏和模拟宿主。
+
+可选的 `pwsh -NoProfile -File dev/test-updater-host.ps1` 用独立测试进程模拟游戏宿主，匿名访问 GitHub，只检查版本。私有期预期返回 404，对应界面中的私有提示。遇到网络错误或限流会单独报错。公开后请改用正式发行源断言。

@@ -1,0 +1,30 @@
+#prefs13:not(.first13){width:min(540px,92vw);padding:18px 24px}
+#prefs13 #keyInfo13{text-wrap:balance}
+#prefs13:not(.first13) p{margin:4px 0 8px}
+#prefs13:not(.first13) #pairs13>div{padding:3px 0}
+#updates13{padding:11px 14px 12px;background:#f9eeea;border-radius:13px;border:1px solid #f2dfd9}
+#versionRow13{display:flex;align-items:center;gap:7px}
+#current13{flex:1;min-width:0;color:#75515d;font-size:13px;overflow-wrap:anywhere}
+#version13{font:600 14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#542d41}
+#prefs13 #updates13 button{padding:6px 12px;font-size:13px}
+#prefs13 #check13{border-color:#e7cfc9;background:#fffaf6}
+#prefs13 #check13:is(:hover,:focus-visible){border-color:#b66270}
+#prefs13 #install13:enabled:is(:hover,:focus-visible){background:#9d2046}
+#prefs13 #updates13 button:disabled{background:#ecdfdc;color:#886e74;border-color:transparent;cursor:default}
+#updateStatus13{margin-top:7px;color:#68515a;font:13px/1.5 "Microsoft YaHei UI",sans-serif;white-space:normal;overflow-wrap:anywhere}
+#updates13[data-tone="warning"] #updateStatus13{color:#9c263f}
+#updates13[data-tone="success"] #updateStatus13{color:#246353}
+#download13:not([hidden]){display:block;width:100%;margin-top:6px;height:5px;appearance:none}
+#download13::-webkit-progress-bar{background:#ecd8d4;border-radius:4px;overflow:hidden}
+#download13::-webkit-progress-value{background:#b62b51;border-radius:4px}
+#prefs13:not(.first13) #warn13{margin:4px 0}
+#prefs13:not(.first13) #warn13:empty{display:none}
+#prefs13:not(.first13) .actions13{margin-top:11px}
+@media(max-height:620px){
+ #prefs13:not(.first13){padding:12px 20px;max-height:96vh}
+ #prefs13:not(.first13) #pairs13>div{padding:2px 0}
+ #prefs13:not(.first13) button{padding-block:5px}
+ #prefs13:not(.first13) p{margin:3px 0 5px}
+ #updates13{padding:9px 12px 10px}
+ #prefs13:not(.first13) .actions13{margin-top:8px}
+}

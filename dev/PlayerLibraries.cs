@@ -309,6 +309,8 @@ internal partial class MusicSite {
 
     void Command(string cmd,Action dismiss){
         if(shutting33||IsDisposed||string.IsNullOrEmpty(cmd))return;
+        if((cmd=="list:history"||cmd=="list:historyMore"||cmd=="list:later")&&
+           (Root10.desktopKeys5||!Catalog10.bili||!Catalog10.AccountReady10))return;
         if(host10!=null){if(Viewing10)Dispatch10(cmd,dismiss);return;}
         if(cmd=="pauseweb"||cmd=="watch7:on"||cmd=="logout"||cmd=="switch")bindEpoch10++;
         if(cmd.StartsWith("platform:",StringComparison.Ordinal)){

@@ -65,6 +65,21 @@ def patches():
     yield 'res_bili', resource('res_bili',
         '4c3e53b71b514fedc211b8f91ee84838566f8da8302b1d928fc15cf7e37aeba2',
         '  const one=more=>again(', ' }\n const answers=new Map()', 'wish-bili.js', [
+            ("if(id==='later')return open(route,later);",
+             "if(id==='later'||id==='history'||id==='historyMore')return personal13(id);"),
+            (""" async function later(put){
+  const d=await get('/x/v2/history/toview');
+  const rows=(d.list||[]).map(v=>row(v.bvid,v.title,v.owner?.name,v.duration,v.state<0,v.pic,v.videos));
+  if(!rows.length)throw fail(-404);
+  put({title:'稍后再看',rows})
+ }""", (dev/'bili-history.js').read_text(encoding='utf-8-sig').rstrip()),
+            ("if(key==='sync'){\n    check();\n    const page=out.shift();",
+             """if(key==='sync'){
+    check();
+    if(history13&&history13.owner13!==me?.uid)history13=null;
+    let page=out.shift();
+    while(page?.owner13&&page.owner13!==me?.uid)page=out.shift();"""),
+            ("{credentials:path.startsWith('https:')?", "{cache:path.includes('/history/')||path.endsWith('/nav')?'no-store':'default',credentials:path.startsWith('https:')?"),
             ('// 直播点歌：按歌名找几个视频，不要太长的合集，单集的排在前面', '// 点歌与普通搜索共用视频排序，BV 号直达'),
             ('if(n>=3||[-404,-400,-403,', 'if(n>=3||[-352,-412,412,429,-404,-400,-403,')])
 
