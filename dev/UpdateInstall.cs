@@ -16,7 +16,19 @@ internal sealed class UpdateInstall {
         Mod+"HuntMusicDesktop.exe",Mod+"README.txt",Mod+"联机说明.txt",
         "nativePC/plugins/CSharp/HuntMusicWorld.dll",Mod+"HuntMusicUpdater.exe",
         Mod+"HuntMusicPlayer.dll",Mod+"version.txt"
+#if PRIVATE_TRIAL
+        ,"nativePC/plugins/CSharp/Loader/SharpPluginLoader.runtimeconfig.json","弦月听风-启动检查.exe"
+#endif
     };
+#if PRIVATE_TRIAL
+    // The one-time bridge accepts one exact, locally pinned 24-file Full ZIP.
+    // No manually configured shared prerequisite can be overwritten.
+    const int Config=7, Checker=8;
+    const string OriginalConfig="39a02239b0a74d72dee75c2968e668605f316ad18a4d646143dd67dde8ac908c";
+    static void Missing(string path){
+        if(File.Exists(path)||Directory.Exists(path))throw new InvalidDataException();
+    }
+#endif
     internal static string Hash(byte[] bytes){
         using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
     }
@@ -62,7 +74,12 @@ internal sealed class UpdateInstall {
         version=target;
     }
     internal void Stage(byte[] zip,string expected,string current){
-        if(!UpdateSource.Newer(version,current)||!UpdateSource.Stable(version)||
+        if(!UpdateSource.Newer(version,current)||
+#if PRIVATE_TRIAL
+           expected!=TrialPins.Full||
+#else
+           !UpdateSource.Stable(version)||
+#endif
            zip==null||zip.Length>32*1024*1024||Hash(zip)!=expected)
             throw new InvalidDataException();
         if(File.Exists(Journal))throw new InvalidOperationException();
@@ -70,9 +87,17 @@ internal sealed class UpdateInstall {
         var blobs=new byte[Files.Length][];
         long expanded=0;
         using(var archive=new ZipArchive(new MemoryStream(zip,false),ZipArchiveMode.Read)){
+#if PRIVATE_TRIAL
+            if(archive.Entries.Count!=24)throw new InvalidDataException();
+#else
             if(archive.Entries.Count!=Files.Length)throw new InvalidDataException();
+#endif
             foreach(var entry in archive.Entries){
                 int i=Array.IndexOf(Files,entry.FullName);
+#if PRIVATE_TRIAL
+                // Other entries in the SHA-pinned archive are never extracted.
+                if(i<0)continue;
+#endif
                 if(i<0||blobs[i]!=null||entry.Length<=0||entry.Length>16*1024*1024||
                    (expanded+=entry.Length)>40*1024*1024||((entry.ExternalAttributes>>16)&0xf000)==0xa000||
                    (entry.ExternalAttributes&0x400)!=0)throw new InvalidDataException();
@@ -87,12 +112,26 @@ internal sealed class UpdateInstall {
                 }
             }
         }
-        if(Encoding.ASCII.GetString(blobs[6]).Trim()!=version)throw new InvalidDataException();
+        if(Array.Exists(blobs,b=>b==null)||Encoding.ASCII.GetString(blobs[6]).Trim()!=version)throw new InvalidDataException();
+#if PRIVATE_TRIAL
+        Check(Target(Config),OriginalConfig);
+        Missing(Target(Checker));
+#endif
         for(int i=0;i<Files.Length;i++){
+#if PRIVATE_TRIAL
+            if(i!=Checker)
+#endif
             before[i]=Digest(Target(i));
             after[i]=Hash(blobs[i]);
             string file=New(i);
             Write(file,blobs[i]);
+#if PRIVATE_TRIAL
+            if(i==Config)continue;
+            if(i==Checker){
+                if(FileVersionInfo.GetVersionInfo(file).ProductVersion!=version)throw new InvalidDataException();
+                continue;
+            }
+#endif
             if(i==1||i==2||i==6)continue;
             if(AssemblyName.GetAssemblyName(file).Name!=Path.GetFileNameWithoutExtension(file))
                 throw new InvalidDataException();
@@ -130,21 +169,37 @@ internal sealed class UpdateInstall {
             for(int i=0;i<Files.Length;i++){
                 Check(New(i),after[i]);
                 string path=Target(i);
+#if PRIVATE_TRIAL
+                if(i==Checker){Missing(path);continue;}
+#endif
                 Exclusive(path);
                 Check(path,before[i]);
                 Write(Backup(i),File.ReadAllBytes(path));Check(Backup(i),before[i]);
             }
             var inventory=new StringBuilder();
             for(int i=0;i<Files.Length;i++)
-                inventory.AppendLine(before[i]+"  "+Files[i]);
+                if(before[i]!=null)inventory.AppendLine(before[i]+"  "+Files[i]);
+#if PRIVATE_TRIAL
+            Write(Under(job,"added.sha256"),Encoding.UTF8.GetBytes(after[Checker]+"  "+Files[Checker]+"\r\n"));
+#endif
             Write(Under(job,"backup.sha256"),Encoding.UTF8.GetBytes(inventory.ToString()));
             if(Restarted())throw new IOException("Game restarted");
             Write(Journal,Encoding.ASCII.GetBytes(Path.GetFileName(job)));
             marked=true;
             for(int i=0;i<Files.Length;i++){
-                Check(Target(i),before[i]);Check(New(i),after[i]);
-                written=i+1;
-                File.Replace(New(i),Target(i),null);
+                Check(New(i),after[i]);
+#if PRIVATE_TRIAL
+                if(i==Checker){
+                    Missing(Target(i));
+                    File.Move(New(i),Target(i));
+                    written=i+1;
+                }else
+#endif
+                {
+                    Check(Target(i),before[i]);
+                    written=i+1;
+                    File.Replace(New(i),Target(i),null);
+                }
                 Check(Target(i),after[i]);
 #if SOURCE_TEST
                 AfterReplace?.Invoke(i);
@@ -158,6 +213,12 @@ internal sealed class UpdateInstall {
             for(int i=written-1;i>=0;i--){
                 try{
                     string path=Target(i);
+#if PRIVATE_TRIAL
+                    if(i==Checker){
+                        if(File.Exists(path)){Check(path,after[i]);File.Delete(path);}
+                        Missing(path);continue;
+                    }
+#endif
                     if(File.Exists(path)){
                         if(Digest(path)==before[i])continue;
                         Check(path,after[i]);
@@ -171,7 +232,12 @@ internal sealed class UpdateInstall {
             }
             if(marked&&restored){
                 try{
-                    for(int i=0;i<Files.Length;i++)Check(Target(i),before[i]);
+                    for(int i=0;i<Files.Length;i++){
+#if PRIVATE_TRIAL
+                        if(i==Checker){Missing(Target(i));continue;}
+#endif
+                        Check(Target(i),before[i]);
+                    }
                     File.Delete(Journal);
                 }catch{restored=false;}
             }

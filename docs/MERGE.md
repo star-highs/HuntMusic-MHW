@@ -1,5 +1,11 @@
 # 原作 v1.3.11 与双源测试版 5 对照
 
+## rc.2 前置调整
+
+逐项核对原作者的 B-兼容-SPL2.0.0-NET8至11.zip。winmm.dll、Default.bin 和 Bootstrapper 与本地相同。原样合入 SharpPluginLoader.runtimeconfig.json，其 SHA-256 为 `a5243122c5de2040c50640b40c68ad2dade26121a111b9dde5b72fe6b5ee3cef`。Core 保留已适配自动补药的 AR3 版本。
+
+按微软的[运行时选择规则](https://learn.microsoft.com/en-us/dotnet/core/versions/selection)，Major 从 .NET 8 起选择兼容版本。8–11 是本分支的目标范围，配置本身没有硬编码上限。本机使用实际 x64 宿主验证了 8.0.23、10.0.3 和二者同装的解析结果。9 和 11 已做模拟检测测试，尚未验证真实宿主及游戏。
+
 原作外包 SHA-256 为 `64415d036d6a4e9e00bc1b2d10b0ff09e4acd25baeb5212687871f03bf15f858`，双源测试版 5 整包为 `ca29413f2c0cc70162ffce7b92f1ecdedc298172059b708db8701d31d77f1ffb`。对照原作两种画幅的程序集、内嵌脚本、前置包和本地实际构建。下表中的“原作”指该版本，文件和函数名可在相应资源内查找。
 
 | 方向 | 原作 | 本地基线 | 取舍与复测 |

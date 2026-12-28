@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Web.Script.Serialization;
 
 class UpdateTests {
-    const string Current="1.4.0-rc.1",Target="1.4.0";
+    const string Current="1.4.0-rc.2",Target="1.4.0";
     static readonly string[] Paths=UpdateInstall.Files;
     static readonly string[] Protected={
         "nativePC/plugins/CSharp/Loader/SharpPluginLoader.Core.dll","winmm.dll",

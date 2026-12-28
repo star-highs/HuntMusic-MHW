@@ -3,11 +3,13 @@ import argparse
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import stat
 import struct
 import subprocess
+import sys
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -29,6 +31,8 @@ BINARIES = {
     MOD+"HuntMusicUpdater.exe", CS+"HuntMusicWorld.dll",
 }
 UPDATE = BINARIES | {MOD+"README.txt", MOD+"联机说明.txt", MOD+"version.txt"}
+CHECKER = "弦月听风-启动检查.exe"
+FULL = RUNTIME | UPDATE | {CHECKER}
 NUMBER = r"(?:0|[1-9][0-9]{0,8})"
 VERSION = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}(?:-rc\.{NUMBER})?")
 PROJECT = "https://github.com/star-highs/HuntMusic-MHW"
@@ -168,16 +172,43 @@ def inspect(data, allowed):
         return {name: digest(z.read(name)) for name in sorted(allowed)}
 
 
+def checker(version, files):
+    # The standalone checker embeds only the other files' hashes. A missing
+    # modern .NET runtime must not prevent diagnosis, so target Framework 4.7.
+    src = ROOT/"dev/diagnostics"
+    work = ROOT/"dev/bin/diagnostics"
+    work.mkdir(parents=True, exist_ok=True)
+    csc = ROOT/"dev/bin/deps/microsoft.net.compilers.toolset.4.12.0/tasks/net472/csc.exe"
+    refs = Path(os.environ["ProgramFiles(x86)"])/"Reference Assemblies/Microsoft/Framework/.NETFramework/v4.7"
+    table = "".join("\t".join((name.replace("/", "\\"), digest(blob), "fixed" if name in RUNTIME else "update"))+"\n"
+                    for name, blob in sorted(files.items())).encode("utf8")
+    (work/"files.tsv").write_bytes(table)
+    libraries = ("mscorlib", "System", "System.Core", "System.Xml", "System.Drawing", "System.Windows.Forms")
+    cmd = [str(csc), "/nologo", "/noconfig", "/nostdlib", "/warnaserror", "/codepage:65001",
+           "/deterministic", "/optimize", "/langversion:7.3", "/platform:x64", "/resource:files.tsv,files.tsv"]
+    cmd.extend("/r:"+str(refs/(lib+".dll")) for lib in libraries)
+    sources = ["../Version.cs"] + ["../../diagnostics/"+name+".cs" for name in
+               ("Program", "Install", "Prerequisites", "Log", "Report", "Events", "LuaEngine")]
+    tests = ["../../diagnostics/"+name+"Tests.cs" for name in ("Boot", "Prerequisites", "Events", "LuaEngine")]
+    subprocess.run(cmd+["/target:winexe", "/out:"+CHECKER]+sources, cwd=work, check=True)
+    subprocess.run(cmd+["/target:exe", "/out:Tests.exe", "/main:BootTests"]+sources+tests, cwd=work, check=True)
+    subprocess.run([str(work/"Tests.exe")], cwd=work, check=True, timeout=45)
+    blob = (work/CHECKER).read_bytes()
+    require(table in blob and version.encode("utf-16le") in blob, "Checker table or version missing")
+    return blob
+
+
 def artifacts(version):
     patch = update(version)
     full = {**runtime(), **patch}
+    full[CHECKER] = checker(version, full)
     output, sums = {}, []
     manifest = {"version": version, "tag": "v"+version}
     for kind, files in (("Full", full), ("Update", patch)):
         name = f"HuntMusic-MHW-v{version}-{kind}.zip"
         data = output[name] = archive(files)
         require(kind != "Update" or len(data) <= 32*1024*1024, "Updater download limit")
-        hashes = inspect(data, RUNTIME | UPDATE if kind == "Full" else UPDATE)
+        hashes = inspect(data, FULL if kind == "Full" else UPDATE)
         require(hashes == {k: digest(v) for k, v in files.items()}, name+" ZIP mismatch")
         manifest[kind.lower()] = dict(archive=name, size=len(data), sha256=digest(data), files=hashes)
         sums.append(digest(data)+"  "+name+"\n")
@@ -205,10 +236,15 @@ def verify(folder, version, expected):
         name = f"HuntMusic-MHW-v{version}-{kind}.zip"
         data = (folder/name).read_bytes()
         require(name == item["archive"] and digest(data) == item["sha256"] and len(data) == item["size"], name)
-        require(inspect(data, RUNTIME | UPDATE if kind == "Full" else UPDATE) == item["files"], name+" file hashes")
+        require(inspect(data, FULL if kind == "Full" else UPDATE) == item["files"], name+" file hashes")
         checks.append(digest(data)+"  "+name+"\n")
     require((folder/"SHA256SUMS.txt").read_bytes() == "".join(checks).encode("ascii"), "SHA256SUMS.txt mismatch")
     return all((folder/name).read_bytes() == data for name, data in expected.items())
+
+
+def test_checker(folder):
+    subprocess.run([sys.executable, "-X", "utf8", str(ROOT/"dev/diagnostics/test-install.py"), str(folder)],
+                   cwd=ROOT, check=True)
 
 
 def publish(folder, version, expected, rebuild):
@@ -221,6 +257,7 @@ def publish(folder, version, expected, rebuild):
         for name, data in expected.items():
             (staged/name).write_bytes(data)
         require(verify(staged, version, expected), "Staging failed")
+        test_checker(staged)
         if not folder.exists():
             staged.rename(folder)
             return
@@ -252,7 +289,9 @@ def main():
     if not args.verify:
         publish(target, version, expected, args.rebuild)
     require(verify(target, version, expected), "Published files differ from this build")
-    print("PASS", target.relative_to(ROOT), "Full 23 files, Update 7 files")
+    if args.verify:
+        test_checker(target)
+    print("PASS", target.relative_to(ROOT), "Full", len(FULL), "files, Update", len(UPDATE), "files")
     print(expected["SHA256SUMS.txt"].decode("ascii"), end="")
 
 

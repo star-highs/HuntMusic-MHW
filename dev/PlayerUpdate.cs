@@ -13,14 +13,14 @@ internal partial class MusicSite {
     static readonly object updateLock=new object();
     static bool updatePending;
     static string updateLine;
-    static readonly Regex statusPattern=new Regex(@"\A(checking|downloading|verifying|scheduled|latest|available|error|private|busy|invalid|network|limited|recovery)\|([0-9.]{0,32})\|([0-9]{1,3})\z");
+    static readonly Regex statusPattern=new Regex(@"\A(checking|downloading|verifying|scheduled|latest|available|error|private|busy|invalid|network|limited|recovery)\|([0-9.]{0,32}(?:-rc\.[0-9]{1,9})?)\|([0-9]{1,3})\z");
     static string PreviousUpdate(){
         try{
             if(File.Exists(Path.Combine(updateWork,"pending.txt")))return "recovery||0";
             var path=Path.Combine(updateWork,"result.txt");
             if(!File.Exists(path)||new FileInfo(path).Length>100)return "idle||0";
             var record=File.ReadAllText(path).Split('|');
-            if(record.Length!=2||!Regex.IsMatch(record[1],@"\A[0-9.]{5,32}\z"))return "idle||0";
+            if(record.Length!=2||!Regex.IsMatch(record[1],@"\A[0-9.]{5,32}(?:-rc\.[0-9]{1,9})?\z"))return "idle||0";
             if(record[0]=="installed"){
                 if(record[1]==ReleaseInfo.Current&&File.ReadAllText(Path.Combine(updateMod,"version.txt")).Trim()==record[1])
                     return "installed|"+record[1]+"|100";

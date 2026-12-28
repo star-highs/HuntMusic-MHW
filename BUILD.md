@@ -52,6 +52,8 @@ pwsh -NoProfile -File dev/test-switch-webview.ps1
 
 ## 打包与更新
 
+打包需要 .NET Framework 4.7 Targeting Pack 的引用程序集。打包时独立编译 WinForms 启动检查器，将整包其余 23 件的 SHA-256 编入资源。Full 为 24 件，Update 为 7 件。校验时会运行 LuaEngine、.NET 8–11、故障事件测试，并解压整包核对 19 组模拟安装目录。工具运行只依赖 Windows 的 .NET Framework 4.7 或更高的 4.x 版本。
+
 ```powershell
 python -X utf8 dev/package-release.py
 pwsh -NoProfile -File dev/test-update.ps1
@@ -62,3 +64,7 @@ pwsh -NoProfile -File dev/test-update.ps1
 在另一份干净检出中把 VERSION 改为 1.4.0，重新构建并打包。用 `pwsh -NoProfile -File dev/test-update.ps1 -StableFixture <1.4.0 的 Update ZIP 路径>` 可让测试程序额外处理真实二进制和本地模拟的发行元数据。该测试不访问网络。请先关闭实际游戏和模拟宿主。
 
 可选的 `pwsh -NoProfile -File dev/test-updater-host.ps1` 用独立测试进程模拟游戏宿主，匿名访问 GitHub，只检查版本。私有期预期返回 404，对应界面中的私有提示。遇到网络错误或限流会单独报错。公开后请改用正式发行源断言。
+
+### 指定电脑的 rc.1 试用入口
+
+完成 rc.2 Full 验证后，在已登录 GitHub CLI 的测试电脑上执行 `pwsh -NoProfile -File dev/trial/build.ps1`，可生成一次性的两文件覆盖包。脚本只将本机 gh.exe 与目标 Full 的 SHA-256 写入独立的试用程序。它使用 PRIVATE_TRIAL 编译选项和单独的版本源，限定从 rc.1 更新到本仓库 rc.2 预发布。常规发行包不包含试用入口或私有下载能力。重编前先保留旧试用包，避免覆盖原测试记录。
