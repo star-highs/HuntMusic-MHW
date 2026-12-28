@@ -1,0 +1,71 @@
+[
+  {"query":"因为夏日将终","expected":"33367332","rows":[
+    ["33367332","もうじき夏が終わるから","n-buna / 初音ミク","5:12",false,"","open",0,{"album":"花と水飴、最終電車","artists":["n-buna","ナブナ","初音ミク","Hatsune Miku","初音未来"],"blocked":"","hot":95,"kind":0,"names":["因为夏日将终"],"rank":1}],
+    ["2649976619","因为夏日将终(洛天依 ver.)","LFrs_ / 洛天依","5:12",false,"","open",0,{"album":"因为夏日将终","artists":["LFrs_","LFrs_浪費人生P","LFrs_凌霜","洛天依"],"blocked":"","hot":5,"kind":2,"names":[],"rank":2}],
+    ["3331236963","因为夏日将终。","重力消失以后","5:12",false,"","open",0,{"album":"因为夏日将终","artists":["重力消失以后","longwind"],"blocked":"","hot":10,"kind":0,"names":[],"rank":3}],
+    ["2649976788","因为夏日将终(洛天依 ver.) 伴奏版","LFrs_ / 洛天依","5:12",false,"","open",0,{"album":"因为夏日将终","artists":["LFrs_","LFrs_浪費人生P","LFrs_凌霜","洛天依"],"blocked":"","hot":5,"kind":2,"names":[],"rank":4}]
+  ]},
+  {"query":"もうじき夏が終わるから","expected":"33367332","rows":[
+    ["33367332","もうじき夏が終わるから","n-buna / 初音ミク","5:12",false,"","open",0,{"album":"花と水飴、最終電車","artists":["n-buna","ナブナ","初音ミク","Hatsune Miku","初音未来"],"blocked":"","hot":95,"kind":0,"names":["因为夏日将终"],"rank":1}],
+    ["2645612804","もうじき夏が終わるから","ギリギリ雾乃","2:18",false,"","open",0,{"album":"听听！","artists":["ギリギリ雾乃"],"blocked":"","hot":10,"kind":2,"names":[],"rank":2}],
+    ["2756978787","もうじき夏が終わるから（cover by:Bloom-pn）","Bloom-pn","4:59",false,"","open",0,{"album":"Bloom-pn的术拿翻弹","artists":["Bloom-pn"],"blocked":"","hot":10,"kind":2,"names":[],"rank":3}],
+    ["3424906690","もうじき夏が終わるから","akikiri / 夢ノ結唱 POPY","5:12",false,"","open",0,{"album":"SV2翻调","artists":["akikiri","夢ノ結唱 POPY"],"blocked":"","hot":10,"kind":2,"names":[],"rank":4}]
+  ]},
+  {"query":"アヤノの幸福理論 じん","expected":"26440340","rows":[
+    ["3420703123","アヤノの幸福理論 (新録)","じん","5:37",false,"","basic",0,{"album":"アヤノの幸福理論 (新録)","artists":["じん","自然の敵P","自然之敌P"],"blocked":"","hot":85,"kind":1,"names":[],"rank":1}],
+    ["26440340","アヤノの幸福理論","じん / IA","5:37",false,"","vip",0,{"album":"メカクシティレコーズ","artists":["じん","自然の敵P","自然之敌P","IA","イア","伊爱"],"blocked":"","hot":85,"kind":1,"names":["文乃的幸福理论"],"rank":2}],
+    ["2740168502","アヤノの幸福理論","じん / 奥井亜紀","5:37",false,"","vip",0,{"album":"MEKAKUCITY M’s 1 ～メカクシティアクターズ・ヴォーカル＆サウンド　コレクション～","artists":["じん","自然の敵P","自然之敌P","奥井亜紀","おくい あき","Ouki Aki","奥井亚纪"],"blocked":"","hot":10,"kind":1,"names":["アヤノ的幸福理论"],"rank":3}],
+    ["29764219","アヤノの幸福理論","じん / 奥井亜紀","5:37",false,"","open",0,{"album":"メカクシティアクターズ 9「アヤノの幸福理論」","artists":["じん","自然の敵P","自然之敌P","奥井亜紀","おくい あき","Ouki Aki","奥井亚纪"],"blocked":"","hot":50,"kind":0,"names":[],"rank":4}]
+  ]},
+  {"query":"アヤノの幸福理論","expected":"26440340","rows":[
+    ["26440340","アヤノの幸福理論","じん / IA","5:37",false,"","vip",0,{"album":"メカクシティレコーズ","artists":["じん","自然の敵P","自然之敌P","IA","イア","伊爱"],"blocked":"","hot":85,"kind":1,"names":["文乃的幸福理论"],"rank":1}],
+    ["3420758230","アヤノの幸福理論 (25時、ナイトコードで。)","宵崎奏 / 朝比奈まふゆ / 東雲絵名 / 暁山瑞希 / MEIKO / アヤメミク","2:11",false,"","open",0,{"album":"アヤノの幸福理論 (25時、ナイトコードで。)","artists":["宵崎奏","朝比奈まふゆ","東雲絵名","暁山瑞希","MEIKO","アヤメミク"],"blocked":"","hot":65,"kind":2,"names":[],"rank":2}],
+    ["2166442913","アヤノの幸福理論 Piano ver","ゆめこ","5:49",false,"","vip",0,{"album":"ゆめ","artists":["ゆめこ","梦子"],"blocked":"","hot":15,"kind":2,"names":[],"rank":3}],
+    ["28695643","アヤノの幸福理論","ゆめこ","5:34",false,"","open",0,{"album":"最新热歌慢摇66","artists":["ゆめこ","梦子"],"blocked":"","hot":60,"kind":2,"names":["文乃的幸福理论"],"rank":4}],
+    ["2740168502","アヤノの幸福理論","じん / 奥井亜紀","5:37",false,"","vip",0,{"album":"MEKAKUCITY M’s 1 ～メカクシティアクターズ・ヴォーカル＆サウンド　コレクション～","artists":["じん","自然の敵P","自然之敌P","奥井亜紀","おくい あき","Ouki Aki","奥井亚纪"],"blocked":"","hot":10,"kind":1,"names":["アヤノ的幸福理论"],"rank":5}]
+  ]},
+  {"query":"サマータイムレコード じん","expected":"26440343","rows":[
+    ["26440343","サマータイムレコード","じん / IA","4:35",false,"","vip",0,{"album":"メカクシティレコーズ","artists":["じん","自然の敵P","自然之敌P","IA","イア","伊爱"],"blocked":"","hot":85,"kind":1,"names":["夏令时记录"],"rank":1}],
+    ["2740168119","サマータイムレコード","じん","4:38",false,"","vip",0,{"album":"MEKAKUCITY M’s 2 ～メカクシティアクターズ・ヴォーカル＆サウンドコレクション～","artists":["じん","自然の敵P","自然之敌P"],"blocked":"","hot":20,"kind":1,"names":["夏日时光记录"],"rank":2}],
+    ["31260702","サマータイムレコード","じん","4:38",false,"","open",0,{"album":"","artists":["じん","自然の敵P","自然之敌P"],"blocked":"","hot":55,"kind":0,"names":["夏日记录"],"rank":3}],
+    ["2633061801","サマータイムレコード (新録)","じん / 初音ミク","4:39",false,"","vip",0,{"album":"サマータイムレコード (新録)","artists":["じん","自然の敵P","自然之敌P","初音ミク","Hatsune Miku","初音未来"],"blocked":"","hot":25,"kind":0,"names":["夏时制记录(新记录)"],"rank":4}],
+    ["29850632","サマータイムレコード (Instrumental)","じん","4:37",false,"","open",0,{"album":"メカクシティアクターズ 12「サマータイムレコード」","artists":["じん","自然の敵P","自然之敌P"],"blocked":"","hot":15,"kind":0,"names":[],"rank":5}],
+    ["2158559778","サマータイムレコード","out of service / じん","1:38",false,"","open",0,{"album":"カゲロウデイズ -in a day's- Music Collection","artists":["out of service","out of survice","じん","自然の敵P","自然之敌P"],"blocked":"","hot":5,"kind":0,"names":[],"rank":6}]
+  ]},
+  {"query":"サマータイムレコード","expected":null,"rows":[
+    ["2714329471","サマータイムレコード (feat. 星乃一歌&天馬咲希&巡音ルカ)","Leo/need","4:37",false,"","basic",0,{"album":"Leo/need SEKAI ALBUM vol.3","artists":["Leo/need","Ln","雷欧尼","狮雨/星绊"],"blocked":"","hot":75,"kind":1,"names":[],"rank":1}],
+    ["1870414479","サマータイムレコード","Akie秋绘","6:13",false,"","open",0,{"album":"夏令时记录","artists":["Akie秋绘"],"blocked":"","hot":70,"kind":2,"names":["记录夏日"],"rank":2}],
+    ["26440343","サマータイムレコード","じん / IA","4:35",false,"","vip",0,{"album":"メカクシティレコーズ","artists":["じん","自然の敵P","自然之敌P","IA","イア","伊爱"],"blocked":"","hot":85,"kind":1,"names":["夏令时记录"],"rank":3}],
+    ["2681060062","サマータイムレコード (Game size.)","星乃一歌","2:27",false,"","open",0,{"album":"","artists":["星乃一歌","Hoshino Ichika"],"blocked":"","hot":25,"kind":2,"names":["夏令时记录"],"rank":4}]
+  ]},
+  {"query":"サマータイムレコード Akie秋绘","expected":"1870414479","rows":[
+    ["1870414479","サマータイムレコード","Akie秋绘","6:13",false,"","open",0,{"album":"夏令时记录","artists":["Akie秋绘"],"blocked":"","hot":70,"kind":2,"names":["记录夏日"],"rank":1}],
+    ["2681060062","サマータイムレコード (Game size.)","星乃一歌","2:27",false,"","open",0,{"album":"","artists":["星乃一歌","Hoshino Ichika"],"blocked":"","hot":25,"kind":2,"names":["夏令时记录"],"rank":2}]
+  ]},
+  {"query":"アヤノの幸福理論 新録","expected":"3420703123","rows":[
+    ["3420703123","アヤノの幸福理論 (新録)","じん","5:37",false,"","basic",0,{"album":"アヤノの幸福理論 (新録)","artists":["じん","自然の敵P","自然之敌P"],"blocked":"","hot":85,"kind":1,"names":[],"rank":1}],
+    ["3420703685","アヤノの幸福理論 (新録) [Instrumental]","じん","5:37",false,"","basic",0,{"album":"アヤノの幸福理論 (新録) [Instrumental]","artists":["じん","自然の敵P","自然之敌P"],"blocked":"","hot":10,"kind":1,"names":[],"rank":2}]
+  ]},
+  {"query":"I Really Want to Stay at Your House Rosa Walton","expected":"1496089152","rows":[
+    ["2736416064","I really want to stay at your house (Spanish COVER by Itani)","Rosa Walton / Itani","4:26",false,"","basic",0,{"album":"","artists":["Rosa Walton","Itani"],"blocked":"","hot":10,"kind":0,"names":[],"rank":1}],
+    ["1496089152","I Really Want to Stay at Your House","Rosa Walton / Hallie Coggins","4:06",false,"","vip",0,{"album":"","artists":["Rosa Walton","Hallie Coggins"],"blocked":"","hot":100,"kind":1,"names":[],"rank":2}]
+  ]},
+  {"query":"海阔天空 Beyond Live","expected":"28875146","rows":[
+    ["28875146","海阔天空 (Live)","Beyond","6:09",false,"","basic",0,{"album":"Beyond The Story Live 2005","artists":["Beyond","超越"],"blocked":"","hot":95,"kind":1,"names":[],"rank":1}],
+    ["347033","海阔天空(live 1996)","Beyond","8:17",false,"","vip",0,{"album":"Beyond的精彩 Live & Basic","artists":["Beyond","超越"],"blocked":"","hot":90,"kind":1,"names":["sea & sky"],"rank":2}]
+  ]},
+  {"query":"だから僕は音楽を辞めた ヨルシカ","expected":"1357953768","rows":[
+    ["1357960253","藍二乗","ヨルシカ","4:05",false,"","basic",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":100,"kind":1,"names":["靛蓝平方"],"rank":1}],
+    ["1357960254","夜紛い","ヨルシカ","3:43",false,"","basic",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":95,"kind":1,"names":["难辨夜色"],"rank":2}],
+    ["1357960250","5/6","ヨルシカ","2:27",false,"","basic",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":85,"kind":3,"names":[],"rank":3}],
+    ["1357960252","エルマ","ヨルシカ","3:39",false,"","vip",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":95,"kind":1,"names":["Elma"],"rank":4}],
+    ["1357953771","六月は雨上がりの街を書く","ヨルシカ","3:58",false,"","vip",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":95,"kind":1,"names":["六月、抒写雨后的街道"],"rank":5}],
+    ["1357960251","8/31","ヨルシカ","1:54",false,"","basic",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":90,"kind":3,"names":[],"rank":6}],
+    ["1357953766","7/13","ヨルシカ","1:38",false,"","basic",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":85,"kind":3,"names":[],"rank":7}],
+    ["1357953774","踊ろうぜ","ヨルシカ","4:13",false,"","basic",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":95,"kind":1,"names":["起舞吧"],"rank":8}],
+    ["1357953769","五月は花緑青の窓辺から","ヨルシカ","3:05",false,"","vip",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":100,"kind":1,"names":["五月 窗边的花绿青","五月、窗边的花绿青"],"rank":9}],
+    ["1357953770","詩書きとコーヒー","ヨルシカ","4:07",false,"","vip",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":95,"kind":1,"names":["作诗和咖啡","作诗和咖啡"],"rank":10}],
+    ["1357953767","4/10","ヨルシカ","2:50",false,"","basic",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":90,"kind":3,"names":[],"rank":11}],
+    ["1357953768","だから僕は音楽を辞めた","ヨルシカ","4:02",false,"","vip",0,{"album":"だから僕は音楽を辞めた","artists":["ヨルシカ","Yorushika","夜鹿"],"blocked":"","hot":100,"kind":1,"names":["所以我放弃了音乐"],"rank":12}]
+  ]}
+]

@@ -1,0 +1,37 @@
+{
+  "files": {
+    "coop8/HuntMusicPlayer.decompiled.cs": "287f492bc996df15f36bdd492b597cd0730e1bae2cc0906aa34b014f5ab9e5f7",
+    "coop8/nativePC/HuntMusicMod/HuntMusicPlayer.dll": "f5656f9e262a1ae8c89452160eae6081eea775c1f745df3e455b364dfb9efda7",
+    "coop8/nativePC/plugins/CSharp/HuntMusicWorld.dll": "012d77ab28647423e20f45dcee970d212410c4b1065bb5c2bf229fb2ee94ae7d",
+    "runtime/nativePC/HuntMusicMod/ARPHICPL.TXT": "3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d",
+    "runtime/nativePC/HuntMusicMod/HuntMusicCleanup.exe": "ba058c9934da0c9abc21de36e7871bd698517146473c328afaa62b70e6337401",
+    "runtime/nativePC/HuntMusicMod/HuntMusicLink.dll": "aa58018eb868722b022306c87f6880c68266de663404ba72197e913ffb22686e",
+    "runtime/nativePC/HuntMusicMod/LICENSE.txt": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
+    "runtime/nativePC/HuntMusicMod/Microsoft.Web.WebView2.Core.dll": "88a3b62f45225a811cdb85df6dfd95c2bff9a0e43e3b04f813b125eaca56cc9f",
+    "runtime/nativePC/HuntMusicMod/Microsoft.Web.WebView2.WinForms.dll": "29fc954c3fde1749817d158f3dd5ebe9efd3b3ce9708d86092fb1e9f023a1cb0",
+    "runtime/nativePC/HuntMusicMod/quest-diagnostics.txt": "57e6663bb5e8c03ff13128383cfd588f234781c3f30a0e2e6662c94a40cee8ca",
+    "runtime/nativePC/HuntMusicMod/runtimes/win-x64/native/WebView2Loader.dll": "462b36fd1be6ca9f7563466a89e57c41ef4a4def3e0a84fa885d203aea4a3aaf",
+    "runtime/nativePC/plugins/CSharp/HuntMusicLevel.dll": "f3075ba25ab3369412f2840313913975d9d524c7adb26cffcd8f93863c0210dd",
+    "runtime/nativePC/plugins/CSharp/Loader/Default.bin": "4397f9c020e49c5921cc4f39948589327adf1d54ca4c1c94a77893b596992f08",
+    "runtime/nativePC/plugins/CSharp/Loader/SharpPluginLoader-LICENSE.txt": "e731572b86f928ca50ea7ea4016f72960ae0a2dae05575c1f9fcfb0728fef4b2",
+    "runtime/nativePC/plugins/CSharp/Loader/SharpPluginLoader.Bootstrapper.dll": "faeb4d01582fd511c125dcf9d357b50e4ad5557362b971da040358cedf885bc6",
+    "runtime/nativePC/plugins/CSharp/Loader/SharpPluginLoader.Core.dll": "c886bf7a029da3405c898db8430e040873ac6064346d57ff2befc14af357dd54",
+    "runtime/nativePC/plugins/CSharp/Loader/SharpPluginLoader.runtimeconfig.json": "39a02239b0a74d72dee75c2968e668605f316ad18a4d646143dd67dde8ac908c",
+    "runtime/nativePC/plugins/HuntMusicMain.dll": "a7f598df37d3121a85e4e9d9c6eb6c30d26d00edb95be5e6e2578b67fa8a81d9",
+    "runtime/winmm.dll": "bdc7be03efe2540fc4bddf24b8d7077baa82bd01c596fc086bf37c1f1d68a934"
+  },
+  "resources": {
+    "res_bili": "4c3e53b71b514fedc211b8f91ee84838566f8da8302b1d928fc15cf7e37aeba2",
+    "res_bridge": "74bdf27a21cd5ae7ddb90255af69e729199eac76af8508ac8aaacea1a3e8e38b",
+    "res_coop": "bc78880d61dda5916c61ca036023b4cd013517bd5a583d5d99fef556322f57a4",
+    "res_legacy13": "11c09b6f3ed95c009f965980af6925d288e2ebccffcf3b9c1f9a4116b2082eb9",
+    "res_media10": "1904e4bcac39e7715c062f7d7de6134baa86ea082722956ae94ea1268050ad1b",
+    "res_moon27": "51369e9b0f47c7c458094cb2c13cb4c228bab835035e3370bfd46fb28feba4e6",
+    "res_ocean29": "9da2f982a0f5c2d24f962518b71b87012a05137a005d075a06772b9fa1d5ebe6",
+    "res_petal29": "9951926fa6e855443da11560bc516063a30ae839cca8675a285570b8a638a294",
+    "res_qq20": "0afb8d9914ef53f37276cb4a2448ed9143b352bffd9d0768bad85675cc1f7504",
+    "res_qqmedia": "2b36de959bbdd82079f8ba2c85f80076f6f7e3c8bb75e19a04f8337e9ee301c7",
+    "res_qqplay": "da41f7d9c7f74f49939890d39981d299f8a780fc0c77655ceee0b25b162ed00b",
+    "res_ui": "11191062160c97d96f4125a66fb97959e881cc4c7d49afdcce4e5e38df513aa8"
+  }
+}

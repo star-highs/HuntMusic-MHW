@@ -1,0 +1,19 @@
+<svg viewBox="0 0 320 320" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky7" x2="0" y2="1"><stop stop-color="#142039"/><stop offset=".48" stop-color="#965271"/><stop offset=".72" stop-color="#f09b89"/><stop offset="1" stop-color="#f8d896"/></linearGradient>
+  <linearGradient id="haze7" x2="0" y2="1"><stop stop-color="#462947"/><stop offset="1" stop-color="#ac6067"/></linearGradient>
+  <pattern id="stars7" width="93" height="73" patternUnits="userSpaceOnUse"><path stroke="#fff4db" stroke-linecap="round" d="M24 27h.5M84 12h.1M56 41h.1M7 67h.2M37 58h.3"/></pattern>
+ </defs>
+ <path fill="url(#sky7)" d="M0 0H320V320H0z"/>
+ <path fill="url(#stars7)" opacity=".65" d="M0 0H320V163H0z"/>
+ <circle cx="177" cy="142" r="110" stroke="#ffe7ba" opacity=".48" fill="none" stroke-width=".7"/>
+ <path fill="#ffe8b8" d="M207 77a58 58 0 1 0 29 79A50 50 0 0 1 207 77"/>
+ <path d="M0 145l74 48 20-8 45 9 54-23 9 3 41-19 15 8 62-24v100H0" fill="url(#haze7)" opacity=".66"/>
+ <path d="M0 171l47 14 29 18 30 4 66 21 72-32 32-8 44-19v75H0" fill="url(#haze7)"/>
+ <path d="M0 242h320v78H0" fill="#34263f"/>
+ <path d="M0 185q37 13 62 37l71 19H0m320-46q-44 9-62 25l-65 20h127" fill="#34263f"/>
+ <path d="M0 239h320v5H0M61 247h180l-77 4 24 3-61 2 53 2-33 2 9 3-18 3 34 1-21 2 5 2-26 3 27 1-7 3 4 3-16 2 13 2-15 2 14 3-30-2 7-5-7-5 9-7-12-3 11-6-22-4 18-3-17-3z" fill="#f4bd94"/>
+ <path fill="#1c192d" d="M0 254l45 14 46 22 57 12 28-5 34-10 34-20 29-6 47-21v80H0"/>
+ <path fill="none" stroke="#42213b" stroke-width="1.6" d="M216 145q6-2 10 2 2-6 9-7m-5-8q4 0 6 2 3-4 7-4m-38 19 5 2 4-4"/>
+ <rect x="13" y="13" width="294" height="294" stroke="#ffdfa8" opacity=".47" fill="none"/>
+</svg>

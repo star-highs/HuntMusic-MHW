@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.zip binary
+*.dll binary
+*.exe binary
+reference/* -text
+reference/*.cs diff=csharp
+reference/res_* diff
+*.ps1 text eol=crlf
+

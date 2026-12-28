@@ -1,0 +1,22 @@
+/* Keep the selected group within reach while browsing a tall collection. */
+.row.library25.hasShelf10{position:sticky;top:-20px;z-index:2;padding:6px 0;margin:7px 0 6px;flex-wrap:wrap}
+.row.library25.pinned10{background:var(--base);box-shadow:0 1px 0 var(--hair),0 6px 10px #6a133207}
+#shelf10{display:flex;align-items:center;gap:3px;background:var(--glass);border:1px solid var(--hair);
+ border-radius:22px;padding:3px;margin-left:10px}
+#shelf10 button{display:inline-flex;gap:6px;align-items:center;color:var(--muted);padding:5px 11px;
+ font-size:13px;line-height:19px;border-radius:18px}
+#shelf10 button span{padding:0 6px;min-width:21px;background:#fff8;border-radius:12px;
+ font:600 12px/18px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#shelf10 button[aria-pressed=true]{background:linear-gradient(115deg,#e73c60,#b91d51);
+ color:white;font-weight:600;box-shadow:0 2px 6px #ba16422b}
+#shelf10 button[aria-pressed=true] span{background:#fff3}
+#shelf10 button:disabled{cursor:default;opacity:.6}
+#shelf10 button:focus-visible,#grid .card[data-tile]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#grid .card[data-tile]{width:100%;scroll-margin-top:62px}
+#grid .card[data-tile] small{display:block;line-height:18px}
+@media(max-width:1050px){
+ #shelf10{margin-left:2px;gap:1px}
+ #shelf10 button{font-size:12px;padding:4px 8px;gap:4px}
+ .hasShelf10 #heading{display:none}
+}
+@media(max-height:690px){.row.library25.hasShelf10{top:-13px;margin:3px 0}}

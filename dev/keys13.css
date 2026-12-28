@@ -1,0 +1,22 @@
+#settings13{flex:none;font-weight:600;font-size:13px;padding:7px 11px;border:1px solid var(--hair);background:var(--hot);color:white;border-radius:18px}
+body[data-q="1"] #settings13{color:#102b39;background:#88edd2}
+#prefs13{margin:auto;padding:22px 26px;box-sizing:border-box;width:min(462px,88vw);max-height:92vh;overflow:auto;border:1px solid #f6dccc;background:#fffaf6;color:#382737;text-align:left;box-shadow:0 14px 55px #22112755;border-radius:20px;font:14px/1.55 "Microsoft YaHei UI",sans-serif}
+#prefs13::backdrop{background:#160e23a6}
+#prefs13 h2{margin:0;color:#722749;font-size:21px;font-weight:700}
+#prefs13 p{margin:6px 0 12px;color:#755f66;font-size:13px;white-space:normal}
+#pairs13>div,.actions13{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#prefs13 button{background:#f5e7e3;color:#793d4e;padding:7px 13px;line-height:1.4;font-weight:600;font-size:14px;border-radius:9px;white-space:nowrap;border:1px solid transparent}
+#prefs13 button:hover,#prefs13 button:focus-visible{border-color:#d47276}
+#pairs13>div{padding:4px 0}
+#pairs13 button{min-width:185px;background:#fff;border-color:#eddbdb;text-align:center}
+#prefs13 button.capturing13,#prefs13 #save13,#prefs13 #install13{background:#b62b51;color:#fff}
+#prefs13 #defaults13{padding-left:0;background:transparent}
+#prefs13 #warn13{min-height:20px;font-size:13px;margin-bottom:6px;color:#b12546}
+#prefs13 .actions13 span{flex:1}
+#prefs13.first13 #pairs13>div:not(:first-child),#prefs13.first13 #updates13{display:none}
+#prefs13.first13 #pairs13>div:first-child{padding:14px 0}
+#prefs13 #keyInfo13{font-size:12px}
+#keyHint13{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1220px){header .brand{width:110px}header{gap:6px;padding-inline:10px}#msg{max-width:70px}}
+@media(max-width:980px){header .brand{display:none}#msg{max-width:60px}}
+@media(max-width:810px){#msg{display:none}#services button{padding-inline:4px}}

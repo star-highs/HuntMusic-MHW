@@ -1,0 +1,14 @@
+/dev/bin/
+/local/
+/release/
+__pycache__/
+node_modules/
+*.log
+*.dmp
+*.pfx
+*.key
+*.pem
+*.db
+*.sqlite*
+.env*
+**/HuntMusicData/

@@ -1,0 +1,13 @@
+弦月听风 MHW · 联机增强版
+感谢原作者 -白芷香- 授权继续开发。原作和各依赖的权利归各自作者所有。
+https://www.bilibili.com/video/BV1T4UyzVEC2/
+SPL 2.0.0 与 AR3 按随包 SharpPluginLoader-LICENSE.txt 分发，WebView2 组件的声明见 LICENSE.txt。
+更新功能参考 Better-IN-Q 的版本与下载验证流程。
+https://github.com/goldenplums2003/Better-IN-Q
+
+水墨、霜晶和萤火的笔画数据
+收录于 HuntMusicWorld.dll 的独立清单资源 ink27，源自 Make Me A Hanzi 的 graphics.txt（Arphic PL KaitiM GB / UKai）。
+https://github.com/skishore/makemeahanzi
+Copyright (C) 1999 Arphic Technology Co., Ltd.
+本版筛选汉字并将路径坐标和笔画宽度转为紧凑格式。该数据按随包 ARPHICPL.TXT 的 Arphic Public License 授权，允许在其条件下复制、修改与分发，无担保。
+格式为一行以 LF 结束的说明，随后逐字存储小端 16 位字符编号、单字节笔画数、每笔的单字节点数及各点的三个单字节值（横坐标、纵坐标、笔锋半径）。
