@@ -15,7 +15,11 @@ class UpdateTests {
     static readonly string[] Protected={
         "nativePC/plugins/CSharp/Loader/SharpPluginLoader.Core.dll","winmm.dll",
         "nativePC/plugins/OtherMod.dll","HuntMusicData/user/Hotkeys.ini","HuntMusicData/user/WebView/Cookies",
-        "HuntMusicData/user/hud5.txt","HuntMusicData/user/lists.json"
+        "HuntMusicData/user/hud5.txt","HuntMusicData/user/lists.json",
+        "HuntMusicData/user/smooth37.txt","nativePC/HuntMusicMod/quest-diagnostics.txt",
+        "弦月听风-启动检查.exe","nativePC/plugins/CSharp/Loader/SharpPluginLoader.Bootstrapper.dll",
+        "nativePC/plugins/CSharp/Loader/SharpPluginLoader.runtimeconfig.json",
+        "nativePC/plugins/CSharp/Loader/Default.bin","nativePC/plugins/HuntMusicMain.dll"
     };
     static readonly string parent=Path.GetFullPath("test-"+Guid.NewGuid().ToString("N"));
     static string root;

@@ -36,10 +36,12 @@ internal sealed class DesktopPipe : IDisposable {
                 }));}catch{}
             };
             process=p;p.Start();p.BeginOutputReadLine();
+            Perf141.Desktop141(p,true);
         }catch{Dispose();post(Lost);}
     }
     public void Dispose(){
         var p=process;process=null;
+        Perf141.Desktop141(p,false);
         try{p?.StandardInput.Close();}catch{}
         try{p?.Dispose();}catch{}
     }

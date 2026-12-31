@@ -143,6 +143,7 @@ internal partial class MusicSite {
     }
 
     void SelectTrack10(string tag,int ticket){
+        Perf141.Mark("switch",0,ticket,tag=="qq"?2:tag=="bi"?3:1);
         bindEpoch10++;
         var prior=Audio10;
         var next=Service10(tag);
@@ -283,6 +284,7 @@ internal partial class MusicSite {
 
     void Tick10(){
         if(shutting33||!online)return;
+        if(Perf141.Enabled)Sample141();
         if(!Visible)Post("{\"tick5\":true}");
         if(desktopKeys5)return;
         Meter23();
@@ -309,6 +311,15 @@ internal partial class MusicSite {
 
     void Command(string cmd,Action dismiss){
         if(shutting33||IsDisposed||string.IsNullOrEmpty(cmd))return;
+        if(Perf141.Enabled&&cmd=="request141"){
+            if(!desktopKeys5)Perf141.Mark("request");
+            return;
+        }
+        if(Perf141.Enabled&&cmd.StartsWith("clock141:",StringComparison.Ordinal)){
+            if(!desktopKeys5&&int.TryParse(cmd.Substring(9),out int t)&&t==playbackTicket10)
+                Perf141.Mark("clock",0,t);
+            return;
+        }
         if((cmd=="list:history"||cmd=="list:historyMore"||cmd=="list:later")&&
            (Root10.desktopKeys5||!Catalog10.bili||!Catalog10.AccountReady10))return;
         if(host10!=null){if(Viewing10)Dispatch10(cmd,dismiss);return;}
@@ -351,7 +362,11 @@ internal partial class MusicSite {
                 }
             }
             if(cmd=="pauseweb"&&!audio.webSelected&&(!audio.qq||audio.player==null))return;
-            audio.Dispatch10(cmd,dismiss);
+            if(Light142.Enabled&&(cmd.StartsWith("bind:",StringComparison.Ordinal)||cmd.StartsWith("qnext34:",StringComparison.Ordinal))){
+                long start=Perf141.Start;
+                try{audio.Dispatch10(cmd,dismiss);}
+                finally{Light142.Mark(cmd[0]=='b'?"bind":"warm_bind",start,playbackTicket10,0);}
+            }else audio.Dispatch10(cmd,dismiss);
             return;
         }
         if(cmd=="home"||cmd=="daily"||cmd=="mine"||cmd=="login"||cmd=="charts"||

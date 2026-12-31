@@ -26,6 +26,9 @@ internal sealed class BootInstall
     internal readonly List<string> Spl = new List<string>();
     internal readonly StringBuilder Text = new StringBuilder();
     internal bool ExactWinmm, ExactMain, HasTrace;
+    internal bool ExactConfig, ExactCore, ExactBootstrap, ExactVersion, ExactPlayer;
+    internal bool RescueCompatible => ExactWinmm && ExactMain && ExactConfig && ExactCore &&
+        ExactBootstrap && ExactVersion && ExactPlayer;
     internal int Matched;
     internal BootInstall(string root) { Root = root; }
     internal string PathOf(string name) { return Path.Combine(Root, name); }
@@ -90,7 +93,7 @@ internal sealed class BootInstall
         bool otherVersion = installed != null && installed != ReleaseInfo.Current;
         Text.AppendLine("已安装版本  " + (installed ?? "未能确认"));
         if (otherVersion)
-            Files.Add("已装 v" + installed + "，检测程序对应 v" + ReleaseInfo.Current + "。请用已装版本整包内的启动检查程序复核。下列版本差异可能由更新产生。");
+            Files.Add("已装 v" + installed + "，检测程序对应 v" + ReleaseInfo.Current + "。下列版本差异可能由更新产生。请从对应 Full 复核，保留原有共享前置备份。启动检查程序和 winmm.dll 需来自同一整包。");
         using (var input = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("files.tsv"), Encoding.UTF8))
         {
             string line;
@@ -110,9 +113,22 @@ internal sealed class BootInstall
                 catch (UnauthorizedAccessException) { problem = "读取被拒绝"; }
                 catch { problem = "读取失败"; }
                 if (name == TraceMarker) HasTrace = hash != null;
-                if (hash == col[1])
+                bool matches = hash == col[1];
+#if CHECKER_PINNED
+                if (name == Winmm)
+                    matches = hash != null && col.Length == 4 && LoaderIdentity.Matches(path, col[1], col[3]);
+#endif
+                if (matches)
                 {
-                    if (name == RuntimeConfig) Text.AppendLine("SPL 配置  net8.0 · rollForward=Major（.NET 8–11）");
+                    if (name == RuntimeConfig)
+                    {
+                        ExactConfig = true;
+                        Text.AppendLine("SPL 配置  net8.0 · rollForward=Major（项目验证 8–11，配置未限定最高主版本）");
+                    }
+                    if (name == Loader+"SharpPluginLoader.Core.dll") ExactCore = true;
+                    if (name == Loader+"SharpPluginLoader.Bootstrapper.dll") ExactBootstrap = true;
+                    if (name == VersionFile) ExactVersion = installed == ReleaseInfo.Current;
+                    if (name == @"nativePC\HuntMusicMod\HuntMusicPlayer.dll") ExactPlayer = true;
                     Matched++;
                     matched[group]++;
                     if (name == Winmm) ExactWinmm = true;
@@ -139,7 +155,7 @@ internal sealed class BootInstall
                 differences.Add((optional ? "  说明或诊断项 " : "  ") + name + "  " + problem);
             }
         }
-        Text.AppendLine("整包文件 · SHA-256 一致 " + Matched + "/" + totals.Sum() + "  |  播放器 " +
+        Text.AppendLine("整包文件 · 校验一致 " + Matched + "/" + totals.Sum() + "  |  播放器 " +
             matched[0] + "/" + totals[0] + "  SPL " + matched[1] + "/" + totals[1] +
             "  游戏内显示 " + matched[2] + "/" + totals[2]);
         foreach (string diff in differences) Text.AppendLine(diff);

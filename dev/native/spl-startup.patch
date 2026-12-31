@@ -1,0 +1,187 @@
+diff --git a/mhw-cs-plugin-loader/CoreClr.cpp b/mhw-cs-plugin-loader/CoreClr.cpp
+index 8b43a04..fbe4578 100644
+--- a/mhw-cs-plugin-loader/CoreClr.cpp
++++ b/mhw-cs-plugin-loader/CoreClr.cpp
+@@ -24,6 +24,7 @@ struct ManagedFunctionPointersInternal {
+ 
+ CoreClr::CoreClr() {
+     using namespace config;
++    using hm_boot::Phase;
+ 
+     constexpr size_t BUFFER_SIZE = 1024;
+ 
+@@ -31,13 +32,15 @@ CoreClr::CoreClr() {
+     size_t buffer_size = BUFFER_SIZE;
+     const int result = get_hostfxr_path(buffer, &buffer_size, nullptr);
+     if (result != 0) {
++        m_status = {Phase::path, static_cast<u32>(result)};
+         dlog::error("Failed to get hostfxr path: {}", result);
+         return;
+     }
+ 
+     m_hostfxr = LoadLibraryW(buffer);
+     if (m_hostfxr == nullptr) {
+-        dlog::error("Failed to load hostfxr: {}", GetLastError());
++        m_status = {Phase::load, GetLastError()};
++        dlog::error("Failed to load hostfxr: {}", m_status.code);
+         return;
+     }
+ 
+@@ -46,32 +49,41 @@ CoreClr::CoreClr() {
+     GET_HOSTFXR_FUNCTION(close, hostfxr_close);
+ 
+     if (!initialize || !get_delegate || !close) {
+-        dlog::error("Failed to get hostfxr functions");
++        m_status = {Phase::load, ERROR_PROC_NOT_FOUND};
++        dlog::error("Failed to get hostfxr functions: {}", m_status.code);
+         return;
+     }
+ 
+     hostfxr_handle ctx = nullptr;
+     HRESULT hr = initialize(SPL_RUNTIME_CONFIG.data(), nullptr, &ctx);
+-    if (FAILED(hr)) {
+-        dlog::error("Failed to initialize hostfxr: {}", hr);
++    if (FAILED(hr) || !ctx) {
++        m_status = {Phase::init, static_cast<u32>(FAILED(hr) ? hr : E_UNEXPECTED)};
++        if (ctx) close(ctx);
++        dlog::error("Failed to initialize hostfxr: {}", static_cast<i32>(m_status.code));
+         return;
+     }
+ 
+     hr = get_delegate(ctx, hdt_load_assembly_and_get_function_pointer, (void**)&m_load_assembly_and_get_function_pointer);
+-    if (FAILED(hr)) {
+-        dlog::error("Failed to get load_assembly_and_get_function_pointer delegate: {}", hr);
++    if (FAILED(hr) || !m_load_assembly_and_get_function_pointer) {
++        m_status = {Phase::entry, static_cast<u32>(FAILED(hr) ? hr : E_POINTER)};
++        close(ctx);
++        dlog::error("Failed to get load_assembly_and_get_function_pointer delegate: {}", static_cast<i32>(m_status.code));
+         return;
+     }
+ 
+     hr = get_delegate(ctx, hdt_load_assembly, (void**)&m_load_assembly);
+-    if (FAILED(hr)) {
+-        dlog::error("Failed to get load_assembly delegate: {}", hr);
++    if (FAILED(hr) || !m_load_assembly) {
++        m_status = {Phase::entry, static_cast<u32>(FAILED(hr) ? hr : E_POINTER)};
++        close(ctx);
++        dlog::error("Failed to get load_assembly delegate: {}", static_cast<i32>(m_status.code));
+         return;
+     }
+ 
+     hr = get_delegate(ctx, hdt_get_function_pointer, (void**)&m_get_function_pointer);
+-    if (FAILED(hr)) {
+-        dlog::error("Failed to get get_function_pointer delegate: {}", hr);
++    if (FAILED(hr) || !m_get_function_pointer) {
++        m_status = {Phase::entry, static_cast<u32>(FAILED(hr) ? hr : E_POINTER)};
++        close(ctx);
++        dlog::error("Failed to get get_function_pointer delegate: {}", static_cast<i32>(m_status.code));
+         return;
+     }
+ 
+@@ -79,11 +91,12 @@ CoreClr::CoreClr() {
+ 
+     const auto bootstrapper_path = std::filesystem::absolute(SPL_BOOTSTRAPPER_ASSEMBLY);
+ 
+-    dlog::debug("Loading bootstrapper from {}", bootstrapper_path.string());
++    dlog::debug(L"Loading bootstrapper from {}", bootstrapper_path.wstring());
+ 
+     // Load the bootstrapper assembly into the default ALC
+     hr = m_load_assembly(bootstrapper_path.c_str(), nullptr, nullptr);
+     if (FAILED(hr)) {
++        m_status = {Phase::entry, static_cast<u32>(hr)};
+         dlog::error("Failed to load bootstrapper assembly: {}", hr);
+         return;
+     }
+@@ -94,8 +107,9 @@ CoreClr::CoreClr() {
+         UNMANAGEDCALLERSONLY_METHOD,
+         nullptr, nullptr, (void**)&m_bootstrapper_initialize
+     );
+-    if (FAILED(hr)) {
+-        dlog::error("Failed to get bootstrapper initialize function: {}", hr);
++    if (FAILED(hr) || !m_bootstrapper_initialize) {
++        m_status = {Phase::entry, static_cast<u32>(FAILED(hr) ? hr : E_POINTER)};
++        dlog::error("Failed to get bootstrapper initialize function: {}", static_cast<i32>(m_status.code));
+         return;
+     }
+ 
+@@ -105,8 +119,9 @@ CoreClr::CoreClr() {
+         UNMANAGEDCALLERSONLY_METHOD,
+         nullptr, nullptr, (void**)&m_bootstrapper_shutdown
+     );
+-    if (FAILED(hr)) {
+-        dlog::error("Failed to get bootstrapper shutdown function: {}", hr);
++    if (FAILED(hr) || !m_bootstrapper_shutdown) {
++        m_status = {Phase::entry, static_cast<u32>(FAILED(hr) ? hr : E_POINTER)};
++        dlog::error("Failed to get bootstrapper shutdown function: {}", static_cast<i32>(m_status.code));
+         return;
+     }
+ 
+@@ -117,6 +132,15 @@ CoreClr::CoreClr() {
+     m_upload_internal_calls = managed_function_pointers_internal.UploadInternalCalls;
+     m_find_core_method = managed_function_pointers_internal.FindCoreMethod;
+     m_core_initialize = managed_function_pointers_internal.Initialize;
++
++    const auto& api = m_managed_function_pointers;
++    if (!api.Shutdown || !api.TriggerOnPreMain || !api.TriggerOnWinMain || !api.TriggerOnMhMainCtor ||
++        !api.ReloadPlugins || !api.ReloadPlugin || !m_upload_internal_calls || !m_find_core_method || !m_core_initialize) {
++        m_status = {Phase::entry, static_cast<u32>(E_POINTER)};
++        dlog::error("Incomplete managed function table");
++        return;
++    }
++    m_status = {Phase::ready, 0};
+ }
+ 
+ void CoreClr::add_internal_call(std::string_view name, void* method) {
+diff --git a/mhw-cs-plugin-loader/CoreClr.h b/mhw-cs-plugin-loader/CoreClr.h
+index 27530ae..cfdee9f 100644
+--- a/mhw-cs-plugin-loader/CoreClr.h
++++ b/mhw-cs-plugin-loader/CoreClr.h
+@@ -4,6 +4,7 @@
+ #include <Windows.h>
+ #include "coreclr_delegates.h"
+ #include "SharpPluginLoader.h"
++#include "Startup.h"
+ 
+ #include <string_view>
+ #include <vector>
+@@ -33,6 +34,7 @@ class CoreClr {
+     using BootstrapperFn = void(*)();
+ public:
+     CoreClr();
++    hm_boot::Status status() const noexcept { return m_status; }
+ 
+     template<typename TFunc>
+     TFunc* get_method(std::wstring_view assembly, const std::wstring& type, const std::wstring& method) const {
+@@ -53,6 +55,7 @@ private:
+ 
+ 
+ private:
++    hm_boot::Status m_status{};
+     HMODULE m_hostfxr = nullptr;
+ 
+     load_assembly_and_get_function_pointer_fn m_load_assembly_and_get_function_pointer = nullptr;
+diff --git a/mhw-cs-plugin-loader/Preloader.cpp b/mhw-cs-plugin-loader/Preloader.cpp
+index bca4d64..30e1cef 100644
+--- a/mhw-cs-plugin-loader/Preloader.cpp
++++ b/mhw-cs-plugin-loader/Preloader.cpp
+@@ -66,7 +66,19 @@ uint64_t* get_security_cookie_pointer() {
+ // This runs before all of the CRT initalization, static initalizers, and WinMain.
+ __declspec(noinline) int64_t hooked_scrt_common_main() {
+     dlog::info("[Preloader] Initializing CLR / NativePluginFramework");
+-    s_coreclr = new CoreClr();
++    // This is the CRT entry callback, after the loader has released DllMain.
++    // Do not construct the plugin framework with an incomplete managed table.
++    hm_boot::Status status{};
++    try {
++        s_coreclr = new CoreClr();
++        status = s_coreclr->status();
++    } catch (...) {
++        dlog::error("[Preloader] Could not prepare the CLR");
++    }
++    if (!status.ready()) {
++        hm_boot::diagnose(status);
++        return EXIT_FAILURE;
++    }
+     s_framework = new NativePluginFramework(s_coreclr, s_address_repository);
+     dlog::info("[Preloader] Initialized");
+ 

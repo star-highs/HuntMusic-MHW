@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>弦月听风 · 卡顿记录查看</title>
+<style>
+:root{color-scheme:light dark;--page:#f7f4ef;--paper:#fffefa;--ink:#342932;--hint:#6b6065;--rule:#e5ded6;--berry:#8e3354;--green:#146e6c;--amber:#a65218;--soft:#f4e7eb;--blue:#3e628e;--hover:#f5f1ed}
+@media(prefers-color-scheme:dark){:root{--page:#19181e;--paper:#23232a;--ink:#f1ece5;--hint:#c3b6bb;--rule:#48434b;--berry:#ffacca;--green:#80d9cb;--amber:#ffb278;--soft:#412c38;--blue:#95bdec;--hover:#312f36}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1120px,94%);margin:auto}
+header,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,footer{padding:22px 0;justify-content:space-between}
+header{border-bottom:1px solid var(--rule);margin-bottom:27px}
+footer{border-top:1px solid var(--rule);margin-top:24px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--berry);font-weight:700;font-size:18px;letter-spacing:2px}
+.brand svg{width:36px;height:36px;flex:none}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,37px);line-height:1.28;letter-spacing:-.8px}
+h2{font-size:19px;line-height:1.4}h3{font-size:15px}small,.sub,footer{color:var(--hint);font-size:13px}
+strong{font-weight:650}code{font-size:.94em;color:var(--green);overflow-wrap:anywhere;user-select:all}
+.push{margin-left:auto}.gap{margin-top:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid>*{min-width:0}
+.paper{background:var(--paper);border:1px solid var(--rule);border-radius:15px;padding:22px;min-width:0}
+button,select,.load{background:var(--paper);border:1px solid var(--rule);border-radius:9px;line-height:1.4;color:inherit;font:inherit;max-width:100%;padding:8px 15px;cursor:pointer}
+button:hover,select:hover,.load:hover{border-color:var(--berry)}button:disabled{cursor:default;opacity:.55}
+.load{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--paper);background:var(--berry);border-color:var(--berry);position:relative}
+.load:focus-within{outline:3px solid var(--blue);outline-offset:4px}
+input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+input[type=range]{width:100%;margin:4px 0;accent-color:var(--berry);cursor:pointer}
+[hidden]{display:none!important}
+#error{color:var(--amber);font-weight:600;overflow-wrap:anywhere}
+#hint{color:var(--amber);font-size:14px}#hint:empty,#error:empty,#progress:empty{display:none}
+#empty{padding-block:clamp(14px,4vw,65px)}
+.welcome{width:min(850px,100%);margin:0 auto;text-align:center;padding:clamp(24px,5vw,58px) clamp(14px,4vw,45px);border-style:dashed}
+.welcome p{max-width:615px;margin:14px auto}.welcome .row{justify-content:center;margin-top:25px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:min(850px,100%);margin:30px auto 0}
+.steps strong{display:block;margin-bottom:8px;color:var(--berry);font-size:16px}.steps p{line-height:1.8}
+body.drop main{outline:3px dashed var(--green);outline-offset:6px;border-radius:12px}
+.rule{border-bottom:1px solid var(--rule);padding-bottom:16px}.title{justify-content:space-between;gap:14px}
+#tag{display:inline-block;color:var(--berry);font-weight:600;font-size:13px;margin-bottom:6px}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:18px;gap:18px}
+.metric{display:flex;flex-direction:column;gap:3px}.metric b{font-size:clamp(20px,2.6vw,29px);font-weight:600;line-height:1.35;letter-spacing:-.3px}.metric small{color:var(--hint);font-weight:400}
+.metric em{font-size:12px;font-style:normal;margin-left:3px;font-weight:400;color:var(--hint)}
+.chart{display:block;width:100%;height:178px;cursor:crosshair;margin-top:9px}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--hint)}.dot{display:inline-block;width:10px;height:10px;background:var(--green);border-radius:50%}.warm{background:var(--amber);border-radius:2px}.act{background:var(--blue);border-radius:2px;transform:rotate(45deg)}
+#when{font-size:23px;color:var(--berry);font-weight:650}.stamp{font:600 14px/1.5 Consolas,monospace;white-space:nowrap}
+#summary{font-size:14px;color:var(--hint)}#note{margin-top:8px}.focusHead{justify-content:space-between}
+.focusHead select{min-width:0;max-width:min(430px,100%)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:8px 4px;vertical-align:middle;border-bottom:1px solid var(--rule)}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}tbody tr:last-child td{border:0}
+tbody tr:hover{background:var(--hover)}th{color:var(--hint);font-weight:500;font-size:13px}td:not(:first-child){white-space:nowrap}
+.smallHead{margin-bottom:10px}.muted{color:var(--hint)}.zero{color:var(--hint)}
+.tableBox{max-width:100%;overflow-x:auto}
+#actions{display:flex;gap:7px;flex-wrap:wrap}#actions button{padding:5px 9px;font-size:13px}#actions span{color:var(--hint);margin-right:6px}
+#actions button[aria-pressed=true]{background:var(--soft);border-color:var(--berry);color:var(--berry)}
+#countLabel{font-weight:600}details>summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+@media(max-width:800px){.grid,.steps{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.paper{padding:17px}.row{gap:9px}.steps{gap:12px}header{margin-bottom:16px}.push{margin-left:0}.legend{font-size:12px}}
+@media(max-width:510px){header,footer{padding:13px 0}.brand{font-size:16px}.paper{padding:13px}.metrics{grid-template-columns:repeat(2,1fr);gap:12px}button,select,.load{padding:9px 12px}td,th{font-size:12px}.chart{height:152px}.welcome{padding-block:27px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M26 3A17 17 0 1 0 37 25 15 15 0 0 1 26 3Z"/><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M10 20h7l3-8 4 14 4-10 2 4h8"/></svg>弦月听风</div>
+ <div class="row"><small>仅在本机读取 · 无网络请求</small><label id="more" hidden class="load">另选记录<input type="file" multiple accept=".csv" aria-label="另选 CSV 记录"></label></div>
+</header>
+<main>
+ <p id="error" role="alert"></p><p id="progress" role="status"></p>
+ <section id="empty">
+  <div class="paper welcome">
+   <h1>查看卡顿前后发生了什么</h1>
+   <p>把一次游戏生成的 CSV 一起拖到这里。选择开菜单、点歌或切歌的时刻，查看前后各 5 秒的渲染间隔、纹理加载和资源占用。</p>
+   <div class="row"><label class="load">选择性能记录<input type="file" multiple accept=".csv" aria-label="选择性能记录"></label><button id="try" hidden>查看 WebView2 实测示例</button></div>
+   <p class="sub">同一进程目录下的 player0、player1、world0、world1 可一次全选。空文件会自动跳过。</p>
+  </div>
+  <div class="steps">
+   <div><strong>01　开启采样</strong><p>完成首次选键，退出游戏。备份 <code>nativePC\HuntMusicMod\quest-diagnostics.txt</code>，将内容改为单独一行 <code>perf</code>。</p></div>
+   <div><strong>02　重现卡顿</strong><p>从 Steam 进游戏，按平时的方式点歌、切歌。卡顿后多留 5 秒再退出，恢复之前的诊断文件。</p></div>
+   <div><strong>03　打开记录</strong><p>在资源管理器打开下方目录，按修改时间选择本次进程的文件夹。</p><code>%LOCALAPPDATA%\HuntMusic\MHW\performance</code></div>
+  </div>
+ </section>
+ <section id="result" hidden>
+  <div class="row title"><div><div id="tag"></div><h1 id="metricTitle"></h1></div><div id="summary"></div></div>
+  <p id="hint" class="gap" role="status"></p>
+  <section class="paper gap">
+   <div class="metrics rule" id="metrics" style="margin-top:0"></div>
+   <div class="row gap">
+    <span class="legend"><i class="dot"></i><span id="legendValue"></span></span>
+    <span class="legend"><i class="dot warm"></i>超过 33.3 ms</span>
+    <span class="legend"><i class="dot act"></i>操作或换区</span>
+    <small id="countLabel" class="push"></small>
+   </div>
+   <canvas class="chart" id="overview" role="img" aria-label="记录全程，每列保留最大值"></canvas>
+   <input type="range" id="position" min="0" max="1" step="1" value="0" aria-label="检查时刻，单位毫秒">
+   <p class="sub" id="note"></p>
+  </section>
+  <section class="paper gap">
+   <div class="row focusHead"><div class="row"><h2>前后 5 秒</h2><output id="when" for="position"></output></div><select id="jump" aria-label="定位到长间隔或操作"></select></div>
+   <canvas id="focus" class="chart" role="img" aria-label="以选择时间为中心的十秒细节"></canvas>
+   <div class="row"><small id="branch"></small><small class="push" id="range"></small></div>
+   <div id="actions" class="gap"></div>
+  </section>
+  <div class="grid gap">
+   <section class="paper"><h2 class="smallHead">渲染与播放器</h2><div class="tableBox"><table><thead><tr><th>指标</th><th>前 5 秒</th><th>后 5 秒</th></tr></thead><tbody id="activity"></tbody></table></div></section>
+   <section class="paper"><h2 class="smallHead">资源峰值</h2><div class="tableBox"><table><thead><tr><th>指标</th><th>前 5 秒</th><th>后 5 秒</th></tr></thead><tbody id="resource"></tbody></table></div><p class="sub gap">资源约每 2 秒采样。CPU 用占用的逻辑核数表示，GPU 取最忙的已知引擎。专用显存按对应进程报告。横线表示没有可用样本。</p></section>
+  </div>
+  <section class="paper gap"><h2 class="smallHead">整段记录的耗时</h2><div class="tableBox"><table id="totals"><thead><tr><th>阶段 · 毫秒</th><th>次数</th><th>中位数</th><th>P95</th><th>P99</th><th>最大</th><th>超过 33.3</th><th>超过 50</th><th>超过 100</th></tr></thead><tbody id="phases"></tbody></table></div></section>
+  <details class="paper gap"><summary>如何解读这些数字</summary>
+   <p>时间从所选文件中最早的记录算起。上图按像素宽度保留各时间段最大值。点击图表、拖动滑块或选择操作，查看局部样本。换区、设备重建和任务代次不同的回调不会跨界计算间隔。</p>
+   <p>渲染间隔取相邻两次 World 渲染回调的起始时间差，可能包含游戏其他逻辑和线程调度。回调耗时只计对应代码执行。两者均不能直接给出屏幕呈现时间。一次峰值与某项操作重合时，可关掉对应功能再复测。</p>
+   <p>切歌后按序号匹配首次时钟推进和有效回传信号。游戏实际出声还要听录制结果。录像或直播时只选一路音源，避免重复采集。</p>
+   <p>整机 CPU 按当前处理器组统计。总写入包含主进程所有写入和管道等 I/O，按采样结束时刻归入窗口。网页资源仅统计播放器关联的 WebView2 进程。网页进程重建时，累计 CPU 时间会跳变。桌面助手仅计本 Mod 启动的助手。请结合相同地图、画质和 DX 后端的多次对照判断。</p>
+  </details>
+ </section>
+</main>
+<footer><span>弦月听风 MHW · 性能记录</span><span>读取后只保留在当前页内存，关闭页面即可清除。</span></footer>
+<script id="sample" type="text/plain"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), ms=x=>x==null?'—':x.toFixed(2), integer=x=>x.toLocaleString('zh-CN');
+const time=x=>{
+ const t=Math.max(0,Math.round(x)), m=Math.floor(t/60000), s=((t%60000)/1000).toFixed(3);
+ return String(m).padStart(2,'0')+':'+s.padStart(6,'0');
+};
+const names={menu:'打开菜单',request:'点歌台',switch:'切歌',epoch:'任务阶段',device:'设备重建',close:'收起菜单',media_key:'切歌键',menu_key:'菜单键',relay_empty:'回传欠载',relay_full:'回传缓冲满',warm_create:'预热页创建',warm_dispose:'预热页关闭',warm_ready:'预热就绪',relay_signal:'回传信号',clock:'播放推进'};
+const phases={gap:'渲染间隔',render:'渲染回调',sample:'位置采样',menuDelay:'菜单至首次新回执',requestDelay:'点歌台至新回执',switchDelay:'切歌至时钟推进',relayDelay:'切歌至回传信号',splash:'开场画面',capture:'截图',compare:'截图比对',publish:'写入与发布',uploadDelay:'发布至纹理载入完成',texture_load:'菜单纹理载入',cover_prepare:'封面处理',cover_load:'封面纹理载入',glyph_prepare:'字图生成',glyph_load:'字图纹理载入',web_probe:'网页进程采样'};
+const channels={
+ player:new Set(('branch display menu menu_key media_key close request ack capture compare publish splash warm_create player_create warm_dispose warm_request warm_navigate warm_ready qq_play relay_empty relay_full relay_signal clock switch cover_prepare glyph_prepare web_probe game game_cpu_us web web_cpu_us game_gpu web_gpu web_gpu_cpu_us system_cpu game_write desktop desktop_cpu_us').split(' ')),
+ world:new Set(('epoch device sample render glyph_load texture_load verse cover_load glyph_error texture_error cover_error').split(' '))
+};
+const common=new Set(['frequency','dropped','gc','thread_us']);
+function check(ok,message){if(!ok)throw Error(message);}
+function index(values,x,upper=false){
+ let a=0,b=values.length;
+ while(a<b){const k=(a+b)>>>1;if(values[k]<x||(upper&&values[k]===x))a=k+1;else b=k;}
+ return a;
+}
+// No text columns are retained. Four numeric arrays per event keep a long
+// session bounded in memory. Both rotation files share the same QPC timebase.
+class Series{
+ constructor(initial=16){this.count=0;this.sorted=true;for(const k of ['t','d','n','v'])this[k]=new Float64Array(initial);}
+ append(t,d,n=0,v=0){
+  const i=this.count++;
+  if(i===this.t.length)for(const k of ['t','d','n','v']){const larger=new Float64Array(i*2);larger.set(this[k]);this[k]=larger;}
+  if(i>0&&this.t[i-1]>t)this.sorted=false;
+  this.t[i]=t;this.d[i]=d;this.n[i]=n;this.v[i]=v;
+ }
+ seal(){
+  const order=this.sorted?null:Uint32Array.from({length:this.count},(_,i)=>i).sort((a,b)=>this.t[a]-this.t[b]);
+  for(const k of ['t','d','n','v']){const values=this[k];this[k]=order?Float64Array.from(order,i=>values[i]):values.subarray(0,this.count);}
+ }
+ between(a,b){return [index(this.t,a),index(this.t,b)];}
+}
+const none=new Series(0);
+const get=(db,tag)=>db.data[tag]||none;
+function series(db,tag){return db.data[tag]||(db.data[tag]=new Series());}
+function quantiles(data){
+ if(!data.length)return null;
+ const list=data.slice().sort(), n=list.length, q=p=>list[Math.ceil(n*p)-1];
+ return {n,p50:q(.5),p95:q(.95),p99:q(.99),max:list[n-1],gt33:n-index(list,33.3,true),gt50:n-index(list,50,true),gt100:n-index(list,100,true)};
+}
+function decode(db,side,line){
+ if(!line)return;
+ const match=/^(\d{1,16}),([a-z][a-z0-9_]{0,28}),(\d{1,16}),(-?\d{1,16}),(-?\d{1,16})$/.exec(line);
+ if(!match){db.invalid++;return;}
+ const [,at,tag,elapsed,number,value]=match,t=+at,d=+elapsed,n=+number,v=+value;
+ if(!(channels[side].has(tag)||common.has(tag))||!Number.isSafeInteger(t)||!Number.isSafeInteger(d)||
+    !Number.isSafeInteger(n)||!Number.isSafeInteger(v)||t<d){db.invalid++;return;}
+ db.start=Math.min(db.start,t);db.end=Math.max(db.end,t);
+ const span=db.spans[side]||(db.spans[side]=[Infinity,-Infinity]);
+ span[0]=Math.min(span[0],t);span[1]=Math.max(span[1],t);
+ if(tag==='frequency'){
+  check(v>0&&(!db.hz||db.hz===v),'计时频率不一致，请仅选择同一次运行的 CSV。');
+  db.hz=v;db.headers++;return;
+ }
+ if(tag==='dropped'){db.dropped+=Math.max(n,0);return;}
+ if(tag==='gc'||tag==='thread_us')return;
+ series(db,tag).append(t,d,n,v);
+}
+async function readFiles(files,sequence){
+ const db={data:Object.create(null),start:Infinity,end:-Infinity,hz:0,headers:0,invalid:0,dropped:0,sides:new Set(),spans:{}};
+ const keys=new Set(), limit=26*1024*1024, step=512*1024;
+ check(files.length>0&&files.length<=4,'请选择一次运行中最多四个原始 CSV 文件。');
+ let bytes=0;
+ for(const file of files){
+  const key=file.name.toLowerCase(), side=/^(player|world)[01]\.csv$/.exec(key)?.[1];
+  check(side&&!keys.has(key),'请只选同一进程目录的 player0、player1、world0、world1，不要重复选择。');
+  check(file.size<=limit,'单个文件超过 26 MiB，请使用原始的轮换文件。');
+  keys.add(key);bytes+=file.size;
+ }
+ let processed=0;
+ for(const file of files){
+  if(!file.size)continue;
+  const side=file.name.toLowerCase().startsWith('player')?'player':'world';
+  const before=db.headers;
+  let header=true,tail='';
+  for(let pos=0;pos<file.size;pos+=step){
+   if(sequence!==serial)return null;
+   const slice=file.slice(pos,pos+step);
+   const raw=tail+await slice.text(), rows=raw.split('\n');
+   tail=rows.pop();
+   check(tail.length<=256,'数据行过长，请使用原始性能 CSV。');
+   if(pos+step>=file.size)rows.push(tail);
+   for(let line of rows){
+    if(line.endsWith('\r'))line=line.slice(0,-1);
+    if(header){check(line==='ticks,event,duration,number,value','列名不符，请选择性能记录目录里的原始 CSV。');header=false;continue;}
+    decode(db,side,line);
+   }
+   processed+=slice.size;
+   if(sequence===serial)el('progress').textContent='本机读取中　'+Math.round(100*processed/bytes)+'%';
+  }
+  check(db.headers===before+1,'缺少计时频率，或合并了多份记录。请直接选择原始文件。');
+  db.sides.add(side);
+ }
+ check(db.hz&&Number.isFinite(db.start)&&db.end>=db.start,'没有可用的性能记录，请检查 CSV 是否为空。');
+ const hz=db.hz;
+ db.length=(db.end-db.start)*1000/hz;
+ check(db.length<31536000000,'记录跨度异常，请确认来自同一次运行。');
+ for(const [side,pair] of Object.entries(db.spans))db.spans[side]=pair.map(t=>(t-db.start)*1000/hz);
+ for(const s of Object.values(db.data))s.seal();
+ // Keep the subtraction in raw ticks to avoid floating-point rounding at
+ // threshold values. Never bridge a region change or a device reset.
+ const render=get(db,'render'), epoch=get(db,'epoch'), device=get(db,'device'), gaps=series(db,'gap');
+ let previous, oldEpoch, oldDevice;
+ for(let j=0;j<render.count;j++){
+  const t=render.t[j]-render.d[j], a=index(epoch.t,t,true), b=index(device.t,t,true);
+  if(j>0&&t>previous&&oldEpoch===a&&oldDevice===b&&render.n[j]===render.n[j-1])gaps.append(t,t-previous);
+  previous=t;oldEpoch=a;oldDevice=b;
+ }
+ gaps.seal();
+ for(const s of Object.values(db.data)){
+  for(let i=0;i<s.count;i++){
+   s.t[i]=(s.t[i]-db.start)*1000/hz;
+   s.d[i]=s.d[i]*1000/hz;
+  }
+ }
+ derive(db);
+ return db;
+}
+function derive(db){
+ function pair(from,to,label,timeout){
+  const a=get(db,from), b=get(db,to), result=series(db,label), byId=new Map();
+  for(let j=0;j<b.count;j++){
+   if(!byId.has(b.n[j]))byId.set(b.n[j],[]);
+   byId.get(b.n[j]).push(b.t[j]);
+  }
+  for(let i=0;i<a.count;i++){
+   const t=a.t[i], times=byId.get(a.n[i]);
+   if(!times)continue;
+   const j=index(times,t);
+   if(j<times.length&&times[j]-t<=timeout)result.append(t,times[j]-t);
+  }
+  result.seal();
+ }
+ pair('switch','clock','switchDelay',13000);
+ pair('switch','relay_signal','relayDelay',13000);
+ pair('publish','texture_load','uploadDelay',3000);
+ const pub=get(db,'publish'), ack=get(db,'ack'), seen=new Map();
+ const starts=Float64Array.from(pub.t,(v,i)=>v-pub.d[i]);
+ const barriers=['menu','request','close'].flatMap(key=>Array.from(get(db,key).t)).sort((a,b)=>a-b);
+ for(let j=0;j<ack.count;j++)seen.set(ack.n[j],ack.t[j]);
+ for(const tag of ['menu','request']){
+  const dest=series(db,tag+'Delay');
+  for(const t of get(db,tag).t){
+   const i=index(starts,t), j=index(barriers,t,true), end=seen.get(pub.n[i]);
+   if(end>t&&end-t<=10000&&(j===barriers.length||end<barriers[j]))dest.append(t,end-t);
+  }
+  dest.seal();
+ }
+ for(const tag of ['game','web','desktop']){
+  const raw=get(db,tag+'_cpu_us'), out=series(db,tag+'_cores');
+  for(let i=1;i<raw.count;i++){
+   const elapsed=raw.t[i]-raw.t[i-1], cpu=raw.v[i]-raw.v[i-1];
+   if(elapsed>0&&cpu>=0&&(tag!=='desktop'||raw.n[i]===raw.n[i-1]))out.append(raw.t[i],0,0,cpu/elapsed/1000);
+  }
+  out.seal();
+ }
+ db.stats={};
+ for(const tag of Object.keys(phases)){
+  const s=get(db,tag);
+  if(s.count)db.stats[tag]=quantiles(s.d);
+ }
+ db.metric=['gap','capture','render','sample','switchDelay','publish','texture_load','web_probe'].find(k=>db.stats[k])||Object.keys(db.stats)[0];
+ const actions=[];
+ for(const [tag,title] of Object.entries(names))for(const t of get(db,tag).t){
+  if(actions.length<50000)actions.push({t,title,tag});
+ }
+ db.actions=actions.sort((a,b)=>a.t-b.t);
+ db.mainEvents=actions.filter(e=>['menu','request','switch','epoch','device'].includes(e.tag));
+ const peaks=new Map(), source=get(db,db.metric);
+ let largest=null;
+ for(let i=0;i<source.count;i++){
+  const duration=source.d[i], t=source.t[i], slot=Math.floor((t-source.t[0])/5000);
+  if(!largest||duration>largest.duration)largest={t,duration};
+  if(duration>33.3&&duration>(peaks.get(slot)?.duration||0))peaks.set(slot,{t,duration});
+ }
+ db.spikes=[...peaks.values()].sort((a,b)=>b.duration-a.duration).slice(0,25);
+ if(largest&&!db.spikes.length)db.spikes.push(largest);
+ db.peak=largest;
+}
+function node(tag,content,cls){
+ const item=document.createElement(tag);
+ if(content!=null)item.textContent=content;
+ if(cls)item.className=cls;
+ return item;
+}
+function row(target,labels){
+ const tr=node('tr');
+ for(const text of labels)tr.append(node('td',text,text==='—'?'zero':''));
+ el(target).append(tr);
+}
+let serial=0,current=null, moment=0, raf=0;
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+function chart(id,start,end,selected){
+ const db=current, canvas=el(id), width=canvas.clientWidth,height=canvas.clientHeight;
+ if(width<60||!height)return;
+ const ratio=clamp(devicePixelRatio||1,1,2);
+ canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+ const g=canvas.getContext('2d');
+ g.scale(ratio,ratio);
+ const style=getComputedStyle(document.documentElement), color=key=>style.getPropertyValue('--'+key).trim();
+ const left=52,right=width-9,top=20,bottom=height-28,w=Math.max(1,right-left),h=bottom-top;
+ const x=t=>left+(t-start)*w/(end-start);
+ const s=get(db,db.metric);
+ let bars=db.bars;
+ if(id!=='overview'||!bars||bars.length!==w){
+  bars=new Float64Array(w).fill(-1);
+  const [a,b]=s.between(start,end+.00005);
+  for(let i=a;i<b;i++){
+   const k=clamp(Math.floor(x(s.t[i])-left),0,w-1);
+   bars[k]=Math.max(bars[k],s.d[i]);
+  }
+  if(id==='overview')db.bars=bars;
+ }
+ let maximum=1;
+ for(const v of bars)maximum=Math.max(maximum,v);
+ const step=10**Math.floor(Math.log10(maximum)),cap=Math.ceil(maximum/step*2)*step*.5;
+ const y=v=>bottom-h*v/cap;
+ function text(t,xx,yy,align='right',c='hint'){
+  g.fillStyle=color(c);g.font='12px "Segoe UI","Microsoft YaHei",sans-serif';g.textAlign=align;g.fillText(t,xx,yy);
+ }
+ function line(x1,y1,x2,y2,c='rule',dash=[]){
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=color(c);g.setLineDash(dash);g.stroke();g.setLineDash([]);
+ }
+ const ticks=[0,cap/2,cap];
+ if(cap>39&&cap<250&&Math.abs(cap/2-33.3)>cap*.16)ticks.push(33.3);
+ for(const v of ticks){
+  const c=v===33.3?'amber':'hint';
+  line(left,y(v)+.5,right,y(v)+.5,v===33.3?'amber':'rule',v===33.3?[4,5]:[]);
+  text(v>9999?Math.round(v/1000)+'s':String(+v.toFixed(1)),left-8,y(v)+4,'right',c);
+ }
+ text('ms',left-8,10);
+ if(id==='overview'){
+  g.fillStyle=color('berry');g.globalAlpha=.09;
+  const l=clamp(x(selected-5000),left,right), r=clamp(x(selected+5000),left,right);
+  g.fillRect(l,top,Math.max(2,r-l),h);g.globalAlpha=1;
+ }
+ const fill=color('green'),slow=color('amber');
+ for(let k=0;k<w;k++){
+  if(bars[k]<0)continue;
+  g.fillStyle=bars[k]>33.3?slow:fill;
+  const v=Math.max(1,bottom-y(bars[k]));
+  g.fillRect(left+k,bottom-v,Math.min(w-k,1.65),v);
+ }
+ const steps=width<450?2:width<725?4:6;
+ for(let i=0;i<=steps;i++){
+  const t=start+(end-start)*i/steps;
+  const label=id==='focus'?(i*2===steps?'此刻':(t>selected?'+':'')+(+((t-selected)/1000).toFixed(1))+'s'):time(t).slice(0,-4);
+  text(label,x(t),height-6,i===0?'left':i===steps?'right':'center');
+ }
+ g.fillStyle=color('blue');
+ for(const a of db.mainEvents){
+  if(a.t<start||a.t>end)continue;
+  g.save();g.translate(x(a.t),10);g.rotate(Math.PI/4);g.fillRect(-3,-3,6,6);g.restore();
+ }
+ line(x(selected),top-5,x(selected),bottom,'berry',[4,3]);
+ canvas.onclick=event=>{
+  const xx=event.clientX-canvas.getBoundingClientRect().left;
+  const at=start+(end-start)*clamp((xx-left)/w,0,1);
+  const span=(end-start)*3/w, [a,b]=s.between(at-span,at+span);
+  let biggest=-1, t=at;
+  for(let i=a;i<b;i++)if(s.d[i]>biggest){biggest=s.d[i];t=s.t[i];}
+  choose(t);
+ };
+}
+function paint(){
+ if(!current)return;
+ chart('overview',0,Math.max(1,current.length),moment);
+ chart('focus',moment-5000,moment+5000,moment);
+}
+function area(tag,from,to,kind,field='d',unit=1,decimal=2){
+ const s=get(current,tag),[i,j]=s.between(from,to);
+ if(kind==='count'){
+  const side=channels.player.has(tag)?'player':'world', span=current.spans[side];
+  return !span||to<=span[0]||from>span[1]?'—':integer(j-i);
+ }
+ if(i===j)return '—';
+ if(kind==='p95')return ms(quantiles(s.d.subarray(i,j)).p95);
+ let peak=-1,total=0;
+ for(let k=i;k<j;k++){
+  const v=s[field][k];
+  if(v<0)continue;
+  peak=Math.max(peak,v);total+=v;
+ }
+ if(peak<0)return '—';
+ return ((kind==='sum'?total:peak)/unit).toFixed(decimal);
+}
+function updateDetail(){
+ if(!current)return;
+ paint();
+ const t=moment, db=current;
+ const br=get(db,'branch'), bi=index(br.t,t,true)-1;
+ el('branch').textContent='当前显示　'+(bi<0?'无分支记录':['已收起','本机窗口','游戏内镜像','开场画面'][br.n[bi]]||'未知');
+ el('range').textContent='可用区间　'+time(t-Math.min(5000,t))+' – '+time(Math.min(db.length,t+5000));
+ const actions=el('actions');
+ actions.replaceChildren();
+ const nearby=db.actions.filter(item=>item.t>=t-5000&&item.t<t+5000);
+ const important=nearby.slice().sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t)).slice(0,16).sort((a,b)=>a.t-b.t);
+ for(const item of important){
+  const b=node('button');
+  b.append(node('span',time(item.t),'stamp'),document.createTextNode(item.title));
+  b.setAttribute('aria-pressed',String(Math.abs(item.t-t)<.0001));
+  b.onclick=()=>choose(item.t);
+  actions.append(b);
+ }
+ if(!nearby.length)actions.append(node('small','附近没有菜单、切歌、回传或换区标记。'));
+ if(nearby.length>important.length)actions.append(node('small','附近有 '+integer(nearby.length)+' 个事件，列出最近的 16 个。'));
+ function add(target,label,tag,kind='peak',field='d',unit=1,dec=2){
+  const value=a=>area(tag,a,a+5000,kind,field,unit,dec);
+  row(target,[label,value(t-5000),value(t)]);
+ }
+ el('activity').replaceChildren();el('resource').replaceChildren();
+ add('activity','渲染间隔 P95 · ms','gap','p95');
+ add('activity','最长间隔 · ms','gap');
+ add('activity','最长渲染回调 · ms','render');
+ add('activity','截图次数','capture','count');
+ add('activity','最长截图 · ms','capture');
+ add('activity','JPEG 发布 · MiB','publish','sum','v',1048576);
+ if(get(db,'game_write').count)add('activity',db.demo?'宿主总写入 · MiB':'游戏总写入 · MiB','game_write','sum','v',1048576);
+ add('activity','菜单纹理载入次数','texture_load','count');
+ add('activity','最慢菜单纹理 · ms','texture_load');
+ add('activity','最慢封面纹理 · ms','cover_load');
+ add('activity','最慢字图纹理 · ms','glyph_load');
+ add('activity','QQ 预热页创建次数','warm_create','count');
+ add('activity','回传欠载次数','relay_empty','count');
+ if(get(db,'system_cpu').count)add('resource','整机 CPU · %','system_cpu','peak','v',1000,2);
+ for(const side of ['game','web']){
+  const who=side==='web'?'网页':(db.demo?'宿主':'游戏');
+  add('resource',who+' CPU · 核',side+'_cores','peak','v');
+  add('resource',who+' GPU · %',side+'_gpu','peak','n',1000,3);
+  add('resource',who+'专用显存 · MiB',side+'_gpu','peak','v',1048576,1);
+  add('resource',who+'私有内存 · MiB',side,'peak','v',1048576,1);
+  add('resource',who+'句柄',side==='web'?'web_cpu_us':'game','peak','n',1,0);
+ }
+ add('resource','网页进程数','web','peak','n',1,0);
+ add('resource','菜单纹理数','texture_load','peak','v',1,0);
+ if(get(db,'desktop').count){
+  add('resource','桌面助手 CPU · 核','desktop_cores','peak','v');
+  add('resource','助手私有内存 · MiB','desktop','peak','v',1048576,1);
+  add('resource','助手句柄','desktop','peak','n',1,0);
+ }
+}
+function choose(t){
+ if(!current)return;
+ moment=clamp(t,0,current.length);
+ el('position').value=Math.round(moment);
+ el('position').setAttribute('aria-valuetext',time(moment));
+ el('when').textContent=time(moment);
+ const select=el('jump');
+ select.value=String(moment);
+ if(select.selectedIndex<0)select.selectedIndex=0;
+ cancelAnimationFrame(raf);
+ raf=requestAnimationFrame(updateDetail);
+}
+function show(db){
+ current=db;
+ el('empty').hidden=true;el('result').hidden=false;el('more').hidden=false;
+ el('tag').textContent=db.demo?'隔离实测示例　·　WebView2 本地静音测试':'本机记录　·　'+['player','world'].filter(k=>db.sides.has(k)).map(s=>s==='player'?'Player':'World').join(' + ');
+ const title=phases[db.metric]||'资源采样', stats=db.stats[db.metric];
+ el('summary').textContent='时长 '+time(db.length)+'　·　'+integer(db.mainEvents.length)+' 个操作与任务标记';
+ el('metricTitle').textContent=db.metric==='gap'?'游戏内渲染回调间隔':title+(stats?'耗时':'');
+ el('legendValue').textContent=title+' · 每列峰值';
+ const advice=[];
+ if(db.demo)advice.push('示例来自独立宿主上的实际播放器。没有运行游戏，宿主 CPU 和内存只代表这次测试。');
+ if(!db.stats.gap)advice.push('未获得连续的 World 渲染回调，无法判断游戏帧间隔。');
+ if(!db.sides.has('player'))advice.push('缺少 Player 记录，无法关联网页资源与切歌操作。');
+ if(db.invalid||db.dropped)advice.push('有 '+integer(db.invalid)+' 条无效行、'+integer(db.dropped)+' 条丢失记录。缺失采样会放大部分间隔。');
+ for(const [kind,label] of [['texture_error','菜单'],['glyph_error','字图'],['cover_error','封面']]){
+  const errors=get(db,kind).count;
+  if(errors)advice.push(label+'纹理载入失败 '+integer(errors)+' 次，失败项单独计数。');
+ }
+ if(db.actions.length===50000)advice.push('事件定位列表只保留前 50,000 项，汇总使用全部有效行。');
+ el('hint').textContent=advice.join(' ');
+ el('metrics').replaceChildren();el('phases').replaceChildren();
+ if(stats){
+  for(const [key,title] of [['n','样本数'],['p50','中位数'],['p95','P95'],['p99','P99'],['max','最大值']]){
+   const block=node('div',null,'metric'), number=node('b',key==='n'?integer(stats.n):ms(stats[key]));
+   if(key!=='n')number.append(node('em','ms'));
+   block.append(node('small',title),number);el('metrics').append(block);
+  }
+  el('countLabel').textContent='超过 33.3 / 50 / 100 ms　'+[stats.gt33,stats.gt50,stats.gt100].map(integer).join(' / ')+' 次';
+ }else el('countLabel').textContent='无耗时样本';
+ el('metrics').hidden=!stats;
+ for(const [key,item] of Object.entries(db.stats)){
+  row('phases',[phases[key],integer(item.n),ms(item.p50),ms(item.p95),ms(item.p99),ms(item.max),integer(item.gt33),integer(item.gt50),integer(item.gt100)]);
+ }
+ el('totals').parentElement.parentElement.hidden=!stats;
+ el('note').textContent=(db.metric==='gap'?'取同一任务内相邻渲染回调的起点差。':'主图按'+title+'的记录时间定位。')+'点击曲线查看附近峰值，或用滑块定位。所有时间相对本次所选记录的起点。';
+ el('position').max=String(Math.max(1,Math.ceil(db.length)));
+ const jump=el('jump');
+ jump.replaceChildren(new Option('定位到峰值或操作',''));
+ const group=(title,entries)=>{
+  if(!entries.length)return;
+  const g=node('optgroup');g.label=title;
+  for(const item of entries)g.append(new Option(time(item.t)+'　'+(item.title||ms(item.duration)+' ms'),String(item.t)));
+  jump.append(g);
+ };
+ group('每 5 秒取一处峰值，按耗时排列',db.spikes);
+ group('操作与任务标记',db.mainEvents.slice(0,1000));
+ choose(db.peak?.t??db.mainEvents[0]?.t??db.length*.5);
+}
+async function load(files,demo=false){
+ const token=++serial;
+ el('error').textContent='';el('progress').textContent='正在读取本机记录…';
+ try{
+  const db=await readFiles([...files],token);
+  if(serial!==token||!db)return;
+  db.demo=demo;
+  show(db);
+ }catch(err){
+  if(token===serial)el('error').textContent=(err.name==='Error'?err.message:'文件读取失败，请确认文件已完整写入。')+(current?' 下方继续显示上一次记录。':'');
+ }finally{
+  if(token===serial)el('progress').textContent='';
+ }
+}
+el('position').oninput=e=>choose(+e.target.value);
+el('jump').onchange=e=>{if(e.target.value!=='')choose(+e.target.value);};
+for(const picker of document.querySelectorAll('input[type=file]')){
+ picker.onchange=()=>{if(picker.files.length)load(picker.files);picker.value='';};
+}
+document.ondragover=e=>{e.preventDefault();document.body.classList.add('drop');};
+document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drop');};
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drop');load(e.dataTransfer.files);};
+window.addEventListener('resize',paint);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+const sample=el('sample').textContent.trim();
+if(sample){el('try').hidden=false;el('try').onclick=()=>load([new File([sample],'player0.csv')],true);}
+</script>
+</body>
+</html>

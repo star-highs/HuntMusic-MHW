@@ -104,6 +104,11 @@ process.chdir(__dirname+'/bin');
  await p.click('#adjust7');assert.equal(await p.isVisible('#hudMenu5'),true);
  await p.click('#closeHud5');
  await p.click('#lyricStyle');assert.equal(await p.isVisible('#lyricsMenu'),true);
+ const follow=await p.evaluate(()=>messages.length);
+ for(const mode of [1,2,2,0])await p.click('[data-follow="'+mode+'"]');
+ assert.deepEqual(await p.evaluate(i=>messages.slice(i).filter(x=>x.startsWith('smooth37:')),follow),
+   service==='qq'?['smooth37:2','smooth37:0']:['smooth37:1','smooth37:2','smooth37:0']);
+ assert.equal(await p.evaluate(()=>client7.active),true);
  await p.click('#lyricStyle');
  assert.deepEqual(await p.evaluate(()=>{
    const i=index,vol=level,seq=stream;

@@ -61,6 +61,77 @@ class TestAspect
     }
 #else
     static void Set(object obj,string name,object value)=>obj.GetType().GetField(name,All).SetValue(obj,value);
+    static unsafe int RangeThemes(Assembly asm,object bus,object hudFrame,Matrix4x4 projection,Vector2 full,Vector2 corner)
+    {
+        var world=asm.GetType("HuntMusic.WorldLyrics",true);
+        var host=Activator.CreateInstance(world);
+        using var hud=(IDisposable)Get(host,"hud5");
+        var frameType=world.GetNestedType("Frame",BindingFlags.NonPublic);
+        var verseType=asm.GetType("VerseChannel+Verse",true);
+        int key=1000,total=0;
+        const string text="This line tests timed words across a long page";
+        var beats=new ushort[text.Length];
+        for(int i=0;i<beats.Length;i++)beats[i]=(ushort)(80*i);
+        foreach(int scale in new[]{60,100,160})
+        {
+            Set(hudFrame,"state",0);
+            Set(hudFrame,"lyricSize",scale);
+            Set(hudFrame,"lyricOpacity",100);
+            Call(bus,"Write",hudFrame);
+            ImGui.NewFrame();
+            Call(hud,"Draw",false);
+            Check(Math.Abs((float)Call(hud,"get_LyricScale")-scale/100f)<.001f && (Vector4)Call(hud,"get_Bounds")==default,"hidden HUD keeps lyric size only");
+            ImGui.EndFrame();
+            for(int style=1;style<=8;style++)
+            {
+                var line=Activator.CreateInstance(verseType);
+                Set(line,"key",++key);Set(line,"prior",0);Set(line,"play",true);
+                Set(line,"smooth",true);Set(line,"range",true);Set(line,"nextAt",4900);
+                Set(line,"text",text);Set(line,"next","Next phrase");
+                Set(line,"duration",5400L);Set(line,"fade",4620);Set(line,"voice",4200);Set(line,"beats",beats);
+                Set(line,"classic",style==2);Set(line,"ink",style==3);Set(line,"accent",Math.Max(0,style-3));
+                long now=Stopwatch.GetTimestamp();
+                Call(host,"SelectLayer39",line,now);
+                var layer=Get(host,"now26");
+                var anchor=Get(layer,"anchor");
+                Vector3 initial=default,hunter=default;
+                object starts=null,glyphs=null,pages=null;
+                foreach(int ms in new[]{900,1100,1190,1290,1550,3200})
+                {
+                    long stamp=now+ms*Stopwatch.Frequency/1000;
+                    Set(line,"ticks",stamp);Set(line,"elapsed",(long)ms);
+                    Set(layer,"line",line);
+                    if(ms==1100)hunter=new Vector3(initial.X,0,initial.Z+740);
+                    var view=Matrix4x4.CreateLookAt(hunter+new Vector3(0,175,450),hunter+new Vector3(0,130,0),Vector3.UnitY);
+                    // The body faces the opposite direction from the camera.
+                    var frame=Activator.CreateInstance(frameType,new object[]{0,line,Vector3.Zero,Vector3.UnitZ,hunter,view,projection});
+                    ImGui.NewFrame();
+                    Call(layer,"Draw",frame,stamp,default(Vector4));
+                    var verts=ImGui.GetBackgroundDrawList().VtxBuffer;
+                    if(ms!=1290)Check(verts.Size>0,"range theme invisible "+style+" "+scale+" "+ms);
+                    for(int i=0;i<verts.Size;i++){
+                        var pos=verts[i].pos;
+                        Check(pos.X>=corner.X-1&&pos.X<=full.X-corner.X+1&&pos.Y>=corner.Y-1&&pos.Y<=full.Y-corner.Y+1,
+                            "range theme outside active display "+style+" "+scale+" "+ms+" "+pos);
+                    }
+                    var point=(Vector3)Get(anchor,"Point");
+                    if(ms==900){
+                        initial=point;
+                        Check(initial.Z<0,"camera, not the hunter, sets the forward axis");
+                        starts=Get(layer,"starts");glyphs=Get(layer,"glyphs");pages=Get(layer,"pages");
+                    }else{
+                        Check((point==initial)==(ms<1290),"exactly one mid-line move");
+                        Check(starts==Get(layer,"starts")&&glyphs==Get(layer,"glyphs")&&pages==Get(layer,"pages"),"move must not rebuild the text");
+                    }
+                    Check((double)Get(layer,"elapsed25")==ms,"timing continues through relocation");
+                    ImGui.EndFrame();
+                    total++;
+                }
+            }
+        }
+        return total;
+    }
+
     static unsafe void Main()
     {
         var asm=Assembly.LoadFrom("release/nativePC/plugins/CSharp/HuntMusicWorld.dll");
@@ -87,7 +158,7 @@ class TestAspect
             io.NativePtr->IniFilename=null;
             io.Fonts.AddFontDefault();
             Check(io.Fonts.Build(),"font setup");
-            int frames=0;
+            int frames=0,rangeFrames=0;
             foreach (var c in Cases)
             {
                 var full=new Vector2(c[0],c[1]);
@@ -114,12 +185,15 @@ class TestAspect
                 ImGui.EndFrame();
                 foreach(int x in new[]{0,9999}) foreach(int y in new[]{0,9999})
                 {
+                    Set(frame,"state",4);
                     Set(frame,"x",x);Set(frame,"y",y);
                     Call(bus,"Write",frame);
                     ImGui.NewFrame();
                     Call(hud,"Draw",false);
                     verts=ImGui.GetBackgroundDrawList().VtxBuffer;
                     Check(verts.Size>0,"HUD visible");
+                    var rect=(Vector4)Call(hud,"get_Bounds");
+                    Check(rect.X>=-.001f&&rect.Y>=-.001f&&rect.Z>rect.X&&rect.W>rect.Y&&rect.Z<=1.001f&&rect.W<=1.001f,"HUD exclusion area");
                     for(int i=0;i<verts.Size;i++)
                     {
                         var p=verts[i].pos;
@@ -140,8 +214,10 @@ class TestAspect
                     Check((bool)Call(plane,"Fits",22f,true),"projected line");
                     frames++;
                 }
+                rangeFrames+=RangeThemes(asm,bus,frame,proj,full,corner);
             }
             Console.WriteLine($"PASS {Cases.Length} game layouts, ImGui mirror alignment, four HUD corners, {frames} lyric frames and exact INI keys");
+            Console.WriteLine($"PASS {rangeFrames} ImGui range frames, all 8 themes, 60/100/160%, continuous word clock and reused glyphs");
         }
         finally { ImGui.DestroyContext(ctx); }
     }

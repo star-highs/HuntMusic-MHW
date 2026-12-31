@@ -58,6 +58,8 @@ internal sealed class VerseChannel : IDisposable
 
 		public bool play;
         public bool smooth;
+        public bool range;
+        public int nextAt;
 
 		public bool ink;
 
@@ -218,12 +220,15 @@ internal sealed class VerseChannel : IDisposable
 			key = data.ReadInt32(16L),
 			play = ((num2 & 2) != 0),
             smooth = (num2 & 64)!=0,
+            range = (num2 & 0x100)!=0,
+            nextAt = (num2 & 0x100)!=0 ? data.ReadInt32(3276L) : 0,
 			ink = ((num2 & 4) != 0),
 			classic = ((num2 & 8) != 0),
 			ticks = data.ReadInt64(24L),
 			elapsed = data.ReadInt64(32L),
 			duration = data.ReadInt64(40L)
 		};
+        if ((uint)verse.nextAt > 62000u) verse.nextAt = 0;
 		verse.atlas = data.ReadInt32(3284L);
 		if (verse.atlas != 0)
 		{
@@ -299,9 +304,9 @@ internal sealed class VerseChannel : IDisposable
 		return true;
 	}
 }
-internal sealed class LineAnchor
+internal sealed partial class LineAnchor
 {
-	public readonly struct Plane
+	public readonly partial struct Plane
 	{
 		private readonly Vector4 p;
 
@@ -1700,7 +1705,7 @@ public sealed class WorldLyrics : IPlugin
 
 		private Glyph[] preview = Array.Empty<Glyph>();
 
-		private readonly LineAnchor anchor = new LineAnchor();
+		private readonly LineAnchor anchor;
 
 		private readonly WorldHud hud;
 
@@ -1740,8 +1745,11 @@ public sealed class WorldLyrics : IPlugin
 
 		private double elapsed25;
 
-		public Layer26(WorldLyrics host)
+		public Layer26(WorldLyrics host) : this(host, null) {}
+
+		internal Layer26(WorldLyrics host, LineAnchor continued)
 		{
+			anchor = continued ?? new LineAnchor();
 			hud = host.hud5;
 			custom = host.custom;
 			brush = host.brush;
@@ -1759,6 +1767,12 @@ public sealed class WorldLyrics : IPlugin
 			hold26 = (flag ? Math.Clamp(num, 0L, 2600L) : ((num <= 380) ? Math.Max(0L, num) : 0));
 			releaseMs = (flag ? (hold26 + 780f) : ((float)((line.fade > 0 && num <= 380) ? Math.Clamp(line.duration - line.elapsed, 250L, 1160L) : 680)));
 		}
+
+		// Only a contiguous range phrase can inherit the world point. Layout,
+		// timing, glyphs and effects always belong to the incoming layer.
+		internal LineAnchor Continue(VerseChannel.Verse next) =>
+			line.range && next.range && next.prior == line.key && anchor.Key == line.key
+				? anchor : null;
 
 		public bool Alive(long stamp)
 		{
@@ -2730,16 +2744,23 @@ public sealed class WorldLyrics : IPlugin
 				if (anchor.Scale != hud.LyricScale)
 				{
 					anchor.Scale = hud.LyricScale;
-					anchor.Key = 0;
+					if (!line.range) anchor.Key = 0;
 				}
 				Layout(line, font);
 			}
-			if (!anchor.Update37(line.key, frame.Hunter, frame.Facing, view, projection, vector, width, avoid, frame.Line.smooth, stamp))
+			float positionAlpha = 1f;
+			if (line.range)
+			{
+				positionAlpha = anchor.Update39(line.key, frame.Hunter, view, projection, vector, width, hud.Bounds, stamp, num2, line.nextAt);
+				if (positionAlpha <= 0f) return;
+			}
+			else if (!anchor.Update37(line.key, frame.Hunter, frame.Facing, view, projection, vector, width, avoid, frame.Line.smooth, stamp))
 			{
 				return;
 			}
 			LineAnchor.Plane plane = new LineAnchor.Plane(anchor, view * projection, vector, mainViewport.Pos + (mainViewport.Size - vector) * 0.5f, width);
 			float num3 = plane.Opacity(width, out var em);
+			if (line.range) num3 *= positionAlpha * plane.Edge39(width, vector);
 			if (num3 <= 0.01f)
 			{
 				return;
@@ -2766,6 +2787,7 @@ public sealed class WorldLyrics : IPlugin
 			}
 			num3 *= hud.LyricOpacity;
 			ImDrawListPtr backgroundDrawList = ImGui.GetBackgroundDrawList();
+			using var clip = new RangeClip39(backgroundDrawList, line.range, mainViewport.Pos, mainViewport.Size, vector);
 			React28(backgroundDrawList, plane, frame, stamp, num4, em, page.Width, num3);
 			float num10 = Math.Clamp(em * (0.053f + 0.005f * near28), 1.45f, 3.45f);
 			if(line.accent>=3 && line.accent<=5){
@@ -3408,15 +3430,7 @@ public sealed class WorldLyrics : IPlugin
 			if (Invalid(generation)) return;
 			long now = VerseChannel.Now;
 			VerseChannel.Verse line = frame.Line;
-			if (now26 == null || now26.line.key != line.key)
-			{
-				old26 = ((now26 != null && line.prior == now26.line.key) ? now26 : null);
-				if (old26 != null)
-				{
-					old26.Retire(now);
-				}
-				now26 = new Layer26(this);
-			}
+			SelectLayer39(line, now);
 			now26.sheet = Pick30(line);
 			now26.line = line;
 			if (old26?.sheet != null)
@@ -3448,6 +3462,17 @@ public sealed class WorldLyrics : IPlugin
 			now26 = (old26 = null);
 			trace.Mark(13, epoch, "render-error");
 		}
+	}
+
+	private void SelectLayer39(VerseChannel.Verse line, long now)
+	{
+		if (now26 != null && now26.line.key == line.key && now26.line.range == line.range) return;
+		// Range fades the previous phrase before its real boundary. A live
+		// phrase with no timestamp cuts straight to the new layer. In both
+		// cases the previous text can no longer draw on top of the new one.
+		old26 = !line.range && now26 != null && !now26.line.range && line.prior == now26.line.key ? now26 : null;
+		old26?.Retire(now);
+		now26 = new Layer26(this, now26?.Continue(line));
 	}
 
 	internal static Vector2 Viewport31(Vector2 full, Matrix4x4 projection)

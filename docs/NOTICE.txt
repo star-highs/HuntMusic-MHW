@@ -2,6 +2,8 @@
 感谢原作者 -白芷香- 授权继续开发。原作和各依赖的权利归各自作者所有。
 https://www.bilibili.com/video/BV1T4UyzVEC2/
 SPL 2.0.0 与 AR3 按随包 SharpPluginLoader-LICENSE.txt 分发，WebView2 组件的声明见 LICENSE.txt。
+本次 Full 的 winmm.dll 由 SharpPluginLoader 2.0.0 源码构建，增加 .NET 启动失败保护和同包检查器核验。原生依赖的许可见本文末尾。
+https://github.com/Fexty12573/SharpPluginLoader/tree/e9ebb5989e4b8288d7461ed50907ebefb2ac40d2
 更新功能参考 Better-IN-Q 的版本与下载验证流程。
 https://github.com/goldenplums2003/Better-IN-Q
 

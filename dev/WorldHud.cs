@@ -9,6 +9,8 @@ using SharpPluginLoader.Core.Rendering;
 
 internal sealed class WorldHud : IDisposable {
     HudBus bus;
+    // Current card in the effective game viewport, including its collapse animation.
+    internal Vector4 Bounds { get; private set; }
     internal float LyricScale=>bus?.LyricScale??1f;
     internal float LyricOpacity=>bus?.LyricOpacity??1f;
     TextureHandle tex=TextureHandle.Invalid;
@@ -19,6 +21,7 @@ internal sealed class WorldHud : IDisposable {
     readonly Queue<(long due,TextureHandle texture)> retired=new Queue<(long,TextureHandle)>();
     long frame;
     internal void RendererReset(){
+        Bounds=default;
         retired.Clear();
         tex=TextureHandle.Invalid;
         track=-1;
@@ -30,6 +33,7 @@ internal sealed class WorldHud : IDisposable {
     }
     static string Time(double value)=>((int)value/60)+":"+((int)value%60).ToString("00");
     internal unsafe void Draw(bool custom){
+        Bounds=default;
         try{
             frame++;
             while(retired.Count>0&&retired.Peek().due<=frame)retired.Dequeue().texture.Dispose();
@@ -37,7 +41,12 @@ internal sealed class WorldHud : IDisposable {
             long now=Stopwatch.GetTimestamp();
             var f=bus.Read(now);
             if(f==null){if(track!=-1){Drop();track=-1;}return;}
-            if(f.id!=track){Drop();track=f.id;opened=now;}
+            if(f.id!=track){
+                // Repeated episodes and retries can share the same immutable
+                // cover file. Restart the card animation, keep a valid texture.
+                if(tex==TextureHandle.Invalid||loaded!=f.cover)Drop();
+                track=f.id;opened=now;
+            }
             // Keep this layout in sync with the scaled, draggable preview in hud.js.
             bool cover=(f.fields&1)!=0,title=(f.fields&2)!=0&&f.title.Length>0;
             bool artist=(f.fields&4)!=0&&f.artist.Length>0,source=(f.fields&8)!=0&&f.source.Length>0;
@@ -54,13 +63,20 @@ internal sealed class WorldHud : IDisposable {
             float t=collapse?Math.Clamp(((now-opened)/(float)Stopwatch.Frequency-2.82f)/.24f,0,1):0;
             float expand=1-t*t*(3-2*t);
             bool big=expand>0;
-            if(!big||!cover||f.cover.Length==0){if(loaded.Length>0||tex!=TextureHandle.Invalid)Drop();}
-            else if(loaded!=f.cover){
+            if(!cover||f.cover.Length==0||(!big&&loaded!=f.cover)){
+                if(loaded.Length>0||tex!=TextureHandle.Invalid)Drop();
+            }
+            else if(big&&loaded!=f.cover){
                 Drop();loaded=f.cover;
                 if(Regex.IsMatch(Path.GetFileName(loaded),@"^HMHud5-[a-f0-9]{32}\.png$")&&
                    string.Equals(Path.GetDirectoryName(loaded),Path.TrimEndingDirectorySeparator(Path.GetTempPath()),StringComparison.OrdinalIgnoreCase)&&File.Exists(loaded)){
+                    long started=Perf141.Start;
                     tex=Renderer.LoadTexture(loaded,out uint w,out uint h);
-                    if(w!=96||h!=96)Drop();
+                    if(started!=0){
+                        bool got=tex!=TextureHandle.Invalid;
+                        Perf141.Mark(got&&w==96&&h==96?"cover_load":"cover_error",started,track,retired.Count+(got?1:0));
+                    }
+                    if(w!=96||h!=96){Drop();loaded=f.cover;}
                 }
             }
             var view=ImGui.GetMainViewport();
@@ -95,6 +111,10 @@ internal sealed class WorldHud : IDisposable {
             }
             const uint Gold=0xffa6daff,Mint=0xffc4edd0,White=0xfff3faff;
             float bottom=36+(body-18)*expand+(next?22:0),right=250+(width-252)*expand;
+            var origin=view.Pos+(view.Size-visible)*.5f;
+            var lo=(start-origin)/visible;
+            var hi=(P(right+1,bottom+2)-origin)/visible;
+            Bounds=new Vector4(lo.X,lo.Y,hi.X,hi.Y);
             d.AddRectFilled(P(0,0),P(right+1,bottom+2),0x79000000,9*k);
             d.AddRectFilled(P(0,0),P(right,bottom),0xe529211a,8*k);
             d.AddLine(P(10,1),P(right-10,1),0x55b6e4ff,k);

@@ -93,6 +93,14 @@ class TestPlayer{
     Type ly=lib.GetType("SongLyrics");
     string pref=Path.Combine(path,"lyricMode.txt");
     object make()=>Activator.CreateInstance(ly,new object[]{new Action<string>(s=>{}),pref});
+    string followFile=Path.Combine(path,"smooth37.txt");
+    if(File.Exists(followFile))File.Delete(followFile);
+    int followMode(object lyrics)=>(int)ly.GetProperty("FollowMode",All).GetValue(lyrics);
+    Check(followMode(make())==1&&!File.Exists(followFile),"first launch keeps smooth follow");
+    foreach(string saved in new[]{"0","1","2","3","corrupt"}){
+       File.WriteAllText(followFile,saved);
+       Check(followMode(make())==(saved=="0"?0:saved=="2"?2:1),"follow preference "+saved);
+    }
     object l=make();
     void message(string s)=>Call(l,"Message",s);
     void tick()=>Call(l,"Tick",new IntPtr(1),true);
@@ -108,6 +116,16 @@ class TestPlayer{
        Check((m.ReadInt32(20)&115)==83,"world channel frost + playing + follow");
        Call(l,"SetSmooth",false);tick();
        Check((m.ReadInt32(20)&115)==19 && m.ReadInt32(16)==id && !(bool)Get(make(),"smooth37"),"same line after toggle, preference persisted");
+       Call(l,"SetFollowMode",2);tick();
+       Check(m.ReadInt32(16)==id && m.ReadInt32(20)==(0x140|19) && m.ReadInt32(3276)==3680 &&
+             m.ReadInt64(40)!=3680 && File.ReadAllText(followFile)=="2" && followMode(make())==2,
+             "range, legacy smooth bit and exact onset distinct from release duration");
+       Call(l,"SetFollowMode",9);message("lyseek39:0");tick();
+       Check(followMode(l)==2&&m.ReadInt32(16)==id,"ignore invalid mode and stale seek");
+       message("lyseek39:1");tick();
+       Check(m.ReadInt32(16)!=id&&m.ReadInt32(3264)==0,"short scrub discards previous anchor");
+       Call(l,"SetSmooth",true);tick();
+       Check(m.ReadInt32(20)==83&&m.ReadInt32(3276)==0&&followMode(make())==1,"legacy command clears range metadata");
        Call(l,"SetSmooth",true);message("lytime:1:229550:1:287794");tick();Check((string)Get(l,"shown")=="Second","line at 229.55s");
        message("lytime:1:231600:1:287794");tick();Check((string)Get(l,"shown")=="Third","line at 231.6s");
        message("lytime:1:231600:0:287794");tick();Check((m.ReadInt32(20)&1)==0,"pause clears overlay");
@@ -130,6 +148,20 @@ class TestPlayer{
           }
           Check((int)Get(make(),"style")==style,"persist "+style);
        }
+       Call(l,"SetFollowMode",2);
+       for(int style=1;style<=8;style++){
+           message("lystyle:"+style);tick();
+           int flags=m.ReadInt32(20);
+           Check((flags&0x140)==0x140 && ((flags&4)!=0)==(style==3) && ((flags&8)!=0)==(style==2)
+                 && (((flags>>4)&3)|((flags>>5)&4))==Math.Max(0,style-3),"range preserves theme "+style);
+       }
+       Call(l,"External",6,1,"Now","Soon",4000L,true,true);tick();
+       Check((m.ReadInt32(20)&0x100)!=0 && m.ReadInt32(52)>0 && m.ReadInt32(3276)==0,"live preview is not an onset");
+       cache["90"]=parse("[00:01.00]Quick\n[00:01.23]Second\n[00:02.30]\n[00:04.20]Next");
+       message("lystart:7:90");message("lytime:7:1000:1:90");tick();
+       Check(m.ReadInt32(3276)==230,"ultra-short line exact onset");
+       message("lytime:7:1790:1:90");tick();
+       Check(m.ReadInt32(3276)==0,"empty timestamp does not predict a new line");
     }
     var packet=Activator.CreateInstance(ly.GetNestedType("Packet"));
     var item=Activator.CreateInstance(ly.GetNestedType("Item"));
@@ -176,7 +208,11 @@ class TestPlayer{
     Call(form,"ClientShift",50);Check((int)Get(l,"advance24")==0,"client shortcut inactive on built-in");
     foreach(string service in new[]{"ne","qq","bi"}){
       Set(form,"qq",service=="qq");Set(form,"bili",service=="bi");
+      int mode=service=="ne"?0:service=="qq"?1:2;
+      Call(form,"Dispatch10","smooth37:"+mode,null);
+      Check(followMode(l)==mode&&followMode(make())==mode,"follow command before login "+service);
       string html=((string)Call(form,"Interface")).Replace("INIT_ALPHA","79").Replace("LYRICMODE11","6");
+      Check(html.Contains("let smooth37="+mode+";")&&html.Contains("范围跟随")&&!html.Contains("INIT_SMOOTH37"),"follow UI "+service);
       File.WriteAllText(service+".html",html);
       Check(html.Contains("wishSort9")&&html.Contains("网易云原序")&&html.Contains("B 站原序"),"RC4 request UI "+service);
       Check(html.Contains("coopTest") && html.Contains("BILI="+(service=="bi"?"true":"false"))&&!html.Contains("INIT_BILI"),"combined "+service);

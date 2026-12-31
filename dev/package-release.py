@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from native.identity import describe as loader_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 MOD = "nativePC/HuntMusicMod/"
@@ -84,6 +85,8 @@ def guide(version):
     def link(m):
         caption, url = m.groups()
         if not url.startswith("https://"):
+            if "-rc." in version:
+                return caption+"（源码目录 "+url.removeprefix("./")+"）"
             url = f"{PROJECT}/blob/v{version}/"+url.removeprefix("./")
         return caption+"（"+url+"）"
 
@@ -102,7 +105,8 @@ def guide(version):
             line = "• "+line[2:]
         lines.append(line.rstrip())
     return windows_text("\n".join(lines)+"\n\n【操作指南】\n\n"+document(docs/"操作指南.txt")+
-                        "\n\n一起听和混响的设置见同目录的《联机说明.txt》。\n\n【致谢与许可】\n\n"+document(docs/"NOTICE.txt"))
+                        "\n\n一起听和混响的设置见同目录的《联机说明.txt》。\n\n【致谢与许可】\n\n"+document(docs/"NOTICE.txt")+
+                        "\n\n【原生依赖许可】\n\n"+document(ROOT/"dev/native/THIRD-PARTY.txt"))
 
 
 def check_assemblies(files, version):
@@ -180,16 +184,20 @@ def checker(version, files):
     work.mkdir(parents=True, exist_ok=True)
     csc = ROOT/"dev/bin/deps/microsoft.net.compilers.toolset.4.12.0/tasks/net472/csc.exe"
     refs = Path(os.environ["ProgramFiles(x86)"])/"Reference Assemblies/Microsoft/Framework/.NETFramework/v4.7"
-    table = "".join("\t".join((name.replace("/", "\\"), digest(blob), "fixed" if name in RUNTIME else "update"))+"\n"
+    checksum, layout, _ = loader_identity(files["winmm.dll"])
+    table = "".join(("winmm.dll\t"+checksum+"\tfixed\t"+layout if name == "winmm.dll" else
+                     "\t".join((name.replace("/", "\\"), digest(blob), "fixed" if name in RUNTIME else "update")))+"\n"
                     for name, blob in sorted(files.items())).encode("utf8")
     (work/"files.tsv").write_bytes(table)
-    libraries = ("mscorlib", "System", "System.Core", "System.Xml", "System.Drawing", "System.Windows.Forms")
-    cmd = [str(csc), "/nologo", "/noconfig", "/nostdlib", "/warnaserror", "/codepage:65001",
+    libraries = ("mscorlib", "System", "System.Core", "System.Xml", "System.Runtime.Serialization",
+                 "System.Drawing", "System.Windows.Forms")
+    cmd = [str(csc), "/nologo", "/noconfig", "/nostdlib", "/warnaserror", "/codepage:65001", "/define:CHECKER_PINNED",
            "/deterministic", "/optimize", "/langversion:7.3", "/platform:x64", "/resource:files.tsv,files.tsv"]
     cmd.extend("/r:"+str(refs/(lib+".dll")) for lib in libraries)
     sources = ["../Version.cs"] + ["../../diagnostics/"+name+".cs" for name in
-               ("Program", "Install", "Prerequisites", "Log", "Report", "Events", "LuaEngine")]
-    tests = ["../../diagnostics/"+name+"Tests.cs" for name in ("Boot", "Prerequisites", "Events", "LuaEngine")]
+               ("Program", "Install", "LoaderIdentity", "Prerequisites", "Log", "Report", "Events", "LuaEngine",
+                "StartupFailure", "Repair", "RepairFile", "MicrosoftTrust")]
+    tests = ["../../diagnostics/"+name+"Tests.cs" for name in ("Boot", "Prerequisites", "Events", "LuaEngine", "Repair")]
     subprocess.run(cmd+["/target:winexe", "/out:"+CHECKER]+sources, cwd=work, check=True)
     subprocess.run(cmd+["/target:exe", "/out:Tests.exe", "/main:BootTests"]+sources+tests, cwd=work, check=True)
     subprocess.run([str(work/"Tests.exe")], cwd=work, check=True, timeout=45)
@@ -202,6 +210,8 @@ def artifacts(version):
     patch = update(version)
     full = {**runtime(), **patch}
     full[CHECKER] = checker(version, full)
+    require(loader_identity(full["winmm.dll"])[2] == digest(full[CHECKER]),
+            "The native checker pin is stale. Rebuild the release pair with dev/native/build.py.")
     output, sums = {}, []
     manifest = {"version": version, "tag": "v"+version}
     for kind, files in (("Full", full), ("Update", patch)):

@@ -101,6 +101,7 @@ internal sealed class PlayerHud : IDisposable {
         }
     }
     void Load(int token,string url,string png){
+        long started=Perf141.Start;
         string file="";
         try{
             lock(gate){if(closed||token!=revision)return;}
@@ -121,6 +122,7 @@ internal sealed class PlayerHud : IDisposable {
             }
             lock(gate){if(!closed&&token==revision&&url==art){path=file;file="";}}
         }catch{}finally{
+            Perf141.Mark("cover_prepare",started,token);
             lock(gate){if(token==revision)loading=false;}
             Remove(file);
         }

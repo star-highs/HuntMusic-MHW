@@ -28,7 +28,8 @@ p=rewrite_between(p,'\t\t\tswitch (cmd)\n\t\t\t{\n\t\t\tcase "platform:qq":','\t
 p=rewrite_between(p,'\t\t\tif (cmd.StartsWith("ly", StringComparison.Ordinal))','\t\t\tif (cmd.StartsWith("vol:"))','')
 p=sub(p,'if (access != "ready")\n\t\t\t{\n\t\t\t\tif (cmd == "qqLogin"', '''if (cmd.StartsWith("ly",StringComparison.Ordinal)){Lyrics.Message(cmd);return;}
             if (access != "ready" && !cmd.StartsWith("bind:") && cmd!="pauseweb" && cmd!="relay22" &&
-                !cmd.StartsWith("alpha:") && !cmd.StartsWith("align24:") && !cmd.StartsWith("smooth37:") && !cmd.StartsWith("font30:"))
+                !cmd.StartsWith("alpha:") && !cmd.StartsWith("align24:") && cmd!="smooth37:0" &&
+                cmd!="smooth37:1" && cmd!="smooth37:2" && !cmd.StartsWith("font30:"))
             {
                 if (cmd == "qqLogin"''')
 # WebView creation, login state and the QQ player live in their own session.

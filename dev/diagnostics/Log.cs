@@ -32,6 +32,9 @@ internal sealed class BootLog
         "Failed to create ImGui D3D12 device objects"
     };
     internal string Error, Code, Revision, Source;
+    internal DateTime? Written;
+    internal bool Outdated(DateTime reference) => Written.HasValue &&
+        (Written.Value < reference.AddMinutes(-2) || Written.Value > reference.AddSeconds(15));
     internal readonly List<string> Seen = new List<string>();
     internal bool HasCore { get { return Seen.Contains(Core); } }
     internal bool MissingHost { get { return Error == HostPath && Code == "0x80008083" && !HasCore; } }
@@ -53,7 +56,8 @@ internal sealed class BootLog
         try
         {
             var parsed = Parse(Head(path, 512*1024));
-            parsed.Source = "SPL 日志修改时间  " + File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm:ss");
+            parsed.Written = File.GetLastWriteTime(path);
+            parsed.Source = "SPL 日志修改时间  " + parsed.Written.Value.ToString("yyyy-MM-dd HH:mm:ss");
             return parsed;
         }
         catch (FileNotFoundException) { return Missing(); }

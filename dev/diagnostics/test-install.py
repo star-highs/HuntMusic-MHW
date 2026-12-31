@@ -35,6 +35,15 @@ def probe(*want, skip=(), expected=0, overrides=None):
     count += 1
 
 
+def reject_start(*args):
+    global count
+    before = files(game)
+    p = subprocess.run([str(app), "--startup", *args], cwd=game, capture_output=True, timeout=10)
+    if p.returncode != 2 or p.stdout or p.stderr or files(game) != before:
+        raise AssertionError("Unexpected automatic-start behavior in case "+str(count+1))
+    count += 1
+
+
 with tempfile.TemporaryDirectory(dir=work) as temp:
     base = Path(temp)
     game = base/"中文 [测试] never-print"
@@ -45,14 +54,36 @@ with tempfile.TemporaryDirectory(dir=work) as temp:
         probe(expected=2)
         (game/"MonsterHunterWorld.exe").write_bytes(b"not an executable")
         probe("一致 0/23", "未找到 SharpPluginLoader.log", "star-highs")
+        reject_start("path", "80008083")  # CWD is not the executable's directory.
+        app = game/app.name
+        app.write_bytes(z.read(app.name))
+        reject_start("path", "80008083")  # no mod
         z.extractall(game)
     app = game/app.name
+    reject_start("path","80008083",str(game))
+    reject_start("path","0x80008083")
+    reject_start("unknown","80008083")
+    reject_start("init","80008096\n")
+    reject_start("init","00000000")
     plugins = game/"nativePC/plugins"
     loader = plugins/"CSharp/Loader"
     log = loader/"SharpPluginLoader.log"
     config = loader/"SharpPluginLoader.runtimeconfig.json"
     assert json.loads(config.read_bytes())["runtimeOptions"]["rollForward"] == "Major"
     probe("一致 23/23", "已安装版本  "+manifest["version"], "rollForward=Major", "Stracker", "未见标准入口")
+    # Only the controls in a matching Full may enable automatic recovery.
+    winmm = game/"winmm.dll"
+    trusted = winmm.read_bytes()
+    pin = hashlib.sha256(app.read_bytes()).hexdigest().encode()
+    assert trusted.count(pin) == 1
+    pe = int.from_bytes(trusted[60:64], "little")
+    for index in (trusted.index(pin), pe+8, 0x1000, len(trusted)-1):
+        altered = bytearray(trusted)
+        altered[index] ^= 1
+        winmm.write_bytes(altered)
+        probe("暂勿改名或替换", "一致 22/23")
+    winmm.write_bytes(trusted)
+    probe("一致 23/23")
     entry = plugins/"LuaEngine.dll"
     entry.write_bytes(b"private_fixture")
     warning = "存在启动冲突的可能"
@@ -62,9 +93,13 @@ with tempfile.TemporaryDirectory(dir=work) as temp:
                    "[ 05:37:45.3030627 | SPL ] Failed to get hostfxr path: -2147450749\n"
                    "[ 05:37:45.4030627 | SPL ] secret_note sample_account S-1-5-011\n", encoding="utf8")
     probe(warning, "0x80008083", "-2147450749", "421810", "SharpPluginLoader.Core loaded")
+    os.utime(log,(1_000_000_000,1_000_000_000))
+    probe("历史记录","0x80008083",skip=("SPL 未找到 .NET 宿主",))
+    os.utime(log,None)
     wrong = base/"private_fixture"
     (wrong/"host/fxr/11.2.3").mkdir(parents=True)
     probe("最高版本", "11.2.3", "DOTNET_ROOT_X64", "0x80008083", overrides={"DOTNET_ROOT_X64":str(wrong)})
+    probe("位置无法核实或读取","DOTNET_ROOT_X64",overrides={"DOTNET_ROOT_X64":r"\\never-print\runtime"})
     log.write_text("[ 05:37:45.3030627 | SPL ] Failed to initialize hostfxr: 0x80008096\n", encoding="utf8")
     probe(warning, "未解析到所需框架", "0x80008096")
     entry.rename(plugins/"LuaEngine.dll.disabled")

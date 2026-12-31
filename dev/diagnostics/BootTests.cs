@@ -24,9 +24,18 @@ internal static class BootTests
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--runtime-fixture")
+        {
+            // Tests.exe only. Read one private root without consulting global
+            // registry locations or modifying any installed runtime.
+            Console.WriteLine(BootPrerequisites.ProbeRoots(new System.Text.StringBuilder(),
+                new System.Collections.Generic.List<string>(), Path.GetFullPath(args[1]), new string[4]));
+            return;
+        }
         BootPrerequisitesTests.Run();
         BootEventsTests.Run();
         BootLuaEngineTests.Run();
+        RepairTests.Run();
         var fail = BootLog.Parse(Header+Fail);
         Require(fail.MissingHost && fail.Revision == "421810" && !fail.HasCore && fail.Seen.Count == 1, "host error sample");
         foreach (string code in new[]{"0x80008083", "2147516547", "-2147450749"})
@@ -43,19 +52,21 @@ internal static class BootTests
         Require(trace.Contains("PID 456") && !trace.Contains("screen") && !trace.Contains("private") && trace.Contains("startup-local"),"latest PID");
         var partial = new BootInstall(@"D:\private");
         partial.Spl.Add("未确认 .NET 8 x64");
-        var report = BootReport.Assemble(partial, fail, "测试数据", null, null);
+        var dependencies = new BootEnvironment(DesktopState.Missing, "测试数据");
+        var report = BootReport.Assemble(partial, fail, dependencies, null, null);
         Require(report.Warning && report.Title.Contains("0x80008083") && report.Body.Contains("桌面运行时") && !report.Body.Contains("private"), "advice");
         partial.Lua.Add("检测到 LuaEngine.dll。请备份并临时停用 LuaEngine，复测后反馈。");
-        var both = BootReport.Assemble(partial, fail, "测试数据", null, null);
+        var both = BootReport.Assemble(partial, fail, dependencies, null, null);
         Require(both.Title.Contains("0x80008083") && both.Body.Contains("LuaEngine") && both.Body.Contains("star-highs"), "two issues");
-        report = BootReport.Assemble(partial, ok, "测试数据", null, null);
+        report = BootReport.Assemble(partial, ok, dependencies, null, null);
         Require(report.Warning && report.Title.Contains("LuaEngine"), "LuaEngine warning");
         var missing = BootLog.Parse(Header+"[ 05:37:45.3030627 | SPL ] Failed to initialize hostfxr: 0x80008096\r\n");
-        Require(BootReport.Assemble(partial,missing,"测试数据",null,null).Body.Contains("未解析到所需框架"),"missing framework");
+        Require(BootReport.Assemble(partial,missing,dependencies,null,null).Body.Contains("未解析到所需框架"),"missing framework");
         if (args.Contains("--render"))
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            RepairTests.Render();
             using (var f = new BootWindow(null))
             {
                 f.ShowInTaskbar = false;

@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-class SwitchWebView {
+partial class SwitchWebView {
     const BindingFlags All=BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static|BindingFlags.Instance;
     static Assembly asm=Assembly.LoadFrom("HuntMusicPlayer.dll");
     static Type music=asm.GetType("MusicSite");
@@ -35,9 +35,12 @@ class SwitchWebView {
             return data.ToArray();
         }
     }
-    static void Intercept(WebView2 v){
+    static void Intercept(WebView2 v,Func<WebView2,Exception,bool> cancelled=null){
         v.CoreWebView2InitializationCompleted+=(sender,done)=>{
-            if(!done.IsSuccess){failed=done.InitializationException;return;}
+            if(!done.IsSuccess){
+                if(cancelled==null||!cancelled(v,done.InitializationException))failed=done.InitializationException;
+                return;
+            }
             var core=v.CoreWebView2;
             core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
             core.WebResourceRequested+=(s,e)=>{

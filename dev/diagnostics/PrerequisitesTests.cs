@@ -26,7 +26,7 @@ internal static class BootPrerequisitesTests
     static bool Net(string host, string core, string desktop, string wrong = "", string expected = "")
     {
         var text = new StringBuilder();
-        bool result = BootPrerequisites.ProbeDotnet("test", @"C:\never-print", text,
+        var result = BootPrerequisites.ProbeDotnet("test", @"C:\never-print", text,
             path => {
                 string versions = path.EndsWith("fxr") ? host : path.EndsWith("NETCore.App") ? core : desktop;
                 return Array.ConvertAll(versions.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries),
@@ -37,7 +37,7 @@ internal static class BootPrerequisitesTests
             "both framework statuses");
         if (expected.Length > 0)
             Check(text.ToString().Contains("Microsoft.WindowsDesktop.App " + expected + " x64"), "desktop version " + expected);
-        return result;
+        return result == DesktopState.Ready;
     }
 
     internal static void Run()
@@ -81,10 +81,10 @@ internal static class BootPrerequisitesTests
         {
             var warnings = new List<string>();
             var output = new StringBuilder();
-            bool ok = BootPrerequisites.ProbeDotnet("DOTNET_ROOT_X64", @"C:\never-print", output,
+            var resolution = BootPrerequisites.ProbeDotnet("DOTNET_ROOT_X64", @"C:\never-print", output,
                 folder => folder.EndsWith("fxr") ? fxr : new[] { "8.0.23" },
                 file => file == Path.Combine(fxr[1], "hostfxr.dll") ? "缺失" : "x64", warnings);
-            Check(!ok && warnings.Count == 1 && warnings[0].Contains("最高版本") && warnings[0].Contains("缺失"),
+            Check(resolution == DesktopState.Damaged && warnings.Count == 1 && warnings[0].Contains("最高版本") && warnings[0].Contains("缺失"),
                 "broken latest host must not fall back to an older installation");
             Check(!output.ToString().Contains("preview") && !warnings[0].Contains("preview"), "untrusted prerelease text");
         }

@@ -1,0 +1,54 @@
+{
+  "d3dx12.h": {
+    "url": "https://raw.githubusercontent.com/walbourn/directx-vs-templates/may2021/d3d12game_win32_dr/d3dx12.h",
+    "sha256": "94f5a66d69a4c5fd7358b1ae656f40a6adeb75557e2b23fa528e34aa195dc3fd"
+  },
+  "directxmath": {
+    "url": "https://codeload.github.com/Microsoft/DirectXMath/tar.gz/feb2024",
+    "sha256": "f78bb400dcbedd987f2876b2fb6fe12199d795cd6a912f965ef3a2141c78303d"
+  },
+  "directxtk": {
+    "url": "https://codeload.github.com/Microsoft/DirectXTK/tar.gz/dec2023",
+    "sha256": "c53e6a4cd49bc7ae9520df69639eb43a66520336005e4c35ced448d3e752d1ee"
+  },
+  "directxtk12": {
+    "url": "https://codeload.github.com/Microsoft/DirectXTK12/tar.gz/dec2023",
+    "sha256": "1ddcdf362f23eb7ece30717bf96bd29649f29a1c4e8c0ea576cebf9377ef0117"
+  },
+  "directxtk12_desktop_2019.2024.1.1.1.nupkg": {
+    "url": "https://api.nuget.org/v3-flatcontainer/directxtk12_desktop_2019/2024.1.1.1/directxtk12_desktop_2019.2024.1.1.1.nupkg",
+    "sha256": "8e93d241ed182326a4cfa937a363766eb35e6ddc2c3047fc3f0dfd5238b43f17"
+  },
+  "directxtk_desktop_2019.2024.1.1.1.nupkg": {
+    "url": "https://api.nuget.org/v3-flatcontainer/directxtk_desktop_2019/2024.1.1.1/directxtk_desktop_2019.2024.1.1.1.nupkg",
+    "sha256": "0c3ff2b1faa8ac31b26bc80a1f8952d3d4855bfdee2213d6d18e1511f6a653d6"
+  },
+  "imgui": {
+    "url": "https://codeload.github.com/thedmd/imgui/tar.gz/c00ea01a44ae157b15dafabbeb874e47f3fd7dd7",
+    "sha256": "8774ff5b9de2aa33bafcaa892d6c185ffe6bd517f3688aa39c7e89973563134b"
+  },
+  "net8": {
+    "url": "https://codeload.github.com/dotnet/runtime/tar.gz/v8.0.0",
+    "sha256": "e7eca36b223203c475fe7e44f4669b097f95f8b02d851e30020f1490a95a1c90"
+  },
+  "nlohmann-json": {
+    "url": "https://codeload.github.com/nlohmann/json/tar.gz/v3.11.3",
+    "sha256": "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406"
+  },
+  "spl2": {
+    "url": "https://codeload.github.com/Fexty12573/SharpPluginLoader/tar.gz/e9ebb5989e4b8288d7461ed50907ebefb2ac40d2",
+    "sha256": "74d71e9dae06c354aa5fde2fd72fdfe9968d85ffd2b24d2769f49c184254d8fc"
+  },
+  "tinyobjloader": {
+    "url": "https://codeload.github.com/syoyo/tinyobjloader/tar.gz/v2.0.0rc9",
+    "sha256": "f9061d790905416a8a6c6f3dbfee77c7665636de0a9dc750ce799b513ddba83c"
+  },
+  "wil": {
+    "url": "https://codeload.github.com/Microsoft/wil/tar.gz/v1.0.240122.1",
+    "sha256": "e599f2843c01b9e4827e46f11d3651180675c8ecdbba8bdae735f533672989d3"
+  },
+  "zlib": {
+    "url": "https://codeload.github.com/madler/zlib/tar.gz/v1.3.1",
+    "sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c"
+  }
+}

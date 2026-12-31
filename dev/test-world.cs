@@ -59,6 +59,57 @@ class TestWorld {
      publish(78);Require(fresh(),"next line");
      Console.WriteLine("PASS waiting heartbeat, stale data, new pose, same line across two transitions");
      Console.WriteLine("PASS quest guards, no collection, stale epochs, second departure");
+
+     // Use the production World reader with the original publish format,
+     // then extend that exact mapping as a new Player would.
+     var data=channel.GetType().GetField("data",priv).GetValue(channel);
+     var writer=data.GetType().GetMethod("Write",new[]{typeof(long),typeof(int)});
+     void write(long at,int v)=>writer.Invoke(data,new object[]{at,v});
+     object verse()=>world.GetField("last",priv).GetValue(instance);
+     object field(string name)=>verse().GetType().GetField(name).GetValue(verse());
+     write(3276,1300);write(20,0xc3);
+     Require(fresh() && !(bool)field("range") && (bool)field("smooth") && (int)field("nextAt")==0 &&
+        (int)field("accent")==4,"old Player ignores stale reserved bytes");
+     write(20,0x1c3);
+     Require(fresh() && (bool)field("range") && (int)field("nextAt")==1300 &&
+        (int)field("accent")==4,"range bit and exact timing");
+     write(3276,-1);Require(fresh() && (int)field("nextAt")==0,"invalid time discarded");
+     write(8,777);write(20,3);fresh();
+     Require((bool)field("range"),"torn write never replaces previous range");
+     write(8,778);Require(fresh() && !(bool)field("range") && !(bool)field("smooth"),"legacy fixed mode");
+     Console.WriteLine("PASS old/new flags, reserved timing slot, theme bit and odd sequence");
+
+     object layer(string name)=>world.GetField(name,priv).GetValue(instance);
+     object point(object item)=>item.GetType().GetField("anchor",priv).GetValue(item);
+     object select(int k,int prior,bool range){
+       var incoming=verse();
+       void set(string name,object value)=>incoming.GetType().GetField(name).SetValue(incoming,value);
+       set("key",k);set("prior",prior);set("range",range);
+       world.GetMethod("SelectLayer39",priv).Invoke(instance,new object[]{incoming,Stopwatch.GetTimestamp()});
+       var active=layer("now26");
+       active.GetType().GetField("line").SetValue(active,incoming);
+       var anchor=point(active);
+       anchor.GetType().GetField("Key").SetValue(anchor,k);
+       return active;
+     }
+     var first=select(30,0,true);
+     var second=select(31,30,true);
+     Require(first!=second && point(first)==point(second) && layer("old26")==null,"point only, never two active texts");
+     var seek=select(32,0,true);
+     Require(point(seek)!=point(second)&&layer("old26")==null,"discontinuity drops old point");
+     var off=select(32,0,false);
+     Require(point(off)!=point(seek)&&layer("old26")==null,"leave range on same line");
+     select(33,32,false);
+     Require(layer("old26")==off,"legacy layers still retire");
+     select(33,32,true);
+     Require(layer("old26")==null,"enter range clears retiring text");
+     world.GetMethod("RendererReset",priv).Invoke(instance,null);
+     Require(layer("now26")==null&&layer("old26")==null,"backend rebuild drops range state");
+     select(33,0,true);
+     world.GetMethod("OnQuestDepart").Invoke(instance,new object[]{2});
+     world.GetMethod("OnImGuiFreeRender").Invoke(instance,null);
+     Require(layer("now26")==null&&layer("old26")==null,"same quest epoch drops range state");
+     Console.WriteLine("PASS range layer hand-over, seek, mode switch, restart and renderer reset");
    }
    Type a=asm.GetType("LineAnchor");
    object anchor=Activator.CreateInstance(a);

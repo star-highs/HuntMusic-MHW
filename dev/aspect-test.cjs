@@ -46,6 +46,18 @@ process.chdir(__dirname+'/bin');
     assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1);
     await p.click('#closeHud5');
     await p.click('#lyricStyle');await p.waitForSelector('#lyricsMenu');
+    const group=p.getByRole('group',{name:'世界歌词位置'});
+    const choices=group.getByRole('button');
+    assert.deepEqual(await choices.allTextContents(),['世界固定','平滑跟随','范围跟随']);
+    assert.equal(await group.locator('[aria-pressed=true]').getAttribute('data-follow'),String({ne:0,qq:1,bi:2}[service]));
+    assert.ok(await choices.evaluateAll(els=>els.every(el=>{
+      const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+      return r.width>60&&r.height>25&&el===hit&&el.scrollWidth<=el.clientWidth+1
+    })));
+    for(const mode of [2,0,1,{ne:0,qq:1,bi:2}[service]]){
+      await choices.nth(mode).click();
+      assert.equal(await group.locator('[aria-pressed=true]').getAttribute('data-follow'),String(mode));
+    }
     await p.click('#lyricStyle');
     if(width===2520)await p.screenshot({path:service+'-21x9.png'});
     assert.deepEqual(errors,[]);

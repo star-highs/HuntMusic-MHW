@@ -20,6 +20,7 @@ internal sealed class QuestTrace {
             string marker=Path.Combine(game,"nativePC","HuntMusicMod","quest-diagnostics.txt");
             if(!File.Exists(marker))return;
             string value=File.ReadAllText(marker).Trim();
+            if(Perf141.Mode(value)&&value.StartsWith("perf-",StringComparison.Ordinal))value=value.Substring(5);
             mode=value is "no-hud" or "no-sample" or "no-lyrics" or "no-screen"?value:"trace";
             string dir=Path.Combine(local,"HuntMusic","MHW");
             Directory.CreateDirectory(dir);
