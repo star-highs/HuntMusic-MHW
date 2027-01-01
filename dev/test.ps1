@@ -17,6 +17,8 @@ if($LASTEXITCODE){throw 'Offline performance viewer'}
 if($LASTEXITCODE){throw "test build"}
 ./test-player.exe
 if($LASTEXITCODE){throw "player tests"}
+node "$PSScriptRoot/coop142-test.cjs"
+if($LASTEXITCODE){throw "Multiplayer clock and queue tests"}
 node "$PSScriptRoot/netease142-test.cjs"
 if($LASTEXITCODE){throw "NetEase route and deadline tests"}
 node ../library-test.cjs

@@ -50,6 +50,7 @@ exec(read(dev/'audio13.py'))
 exec(read(dev/'bili-pages.py'))
 exec(read(dev/'follow39.py'))
 exec(read(dev/'netease142.py'))
+exec(read(dev/'coop142.py'))
 version=read(root/'VERSION').strip()
 import re
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?', version):

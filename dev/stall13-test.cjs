@@ -34,6 +34,12 @@ process.chdir(__dirname+'/bin');
      else {engine.currentTime=at;if(!playing)engine.pause();engine.ontimeupdate()}
     };
     window.elapse=ms=>tick13(watch13.last+ms);
+    // A cloud track may recover locally on standard and official playback
+    // before failing. Never advance the clock of the next selection.
+    window.exhaust13=()=>{
+     const seq=stream;
+     for(let n=0;n<3&&watch13?.token===seq;n++)elapse(16001)
+    };
     window.toWeb=()=>{
      if(local&&!BILI)engine.onerror();
      if(local)engine.onerror();
@@ -47,13 +53,16 @@ process.chdir(__dirname+'/bin');
     const seq=stream,cb=engine.onended;
     progress(10);elapse(15999);
     const before=current13();
-    elapse(16001);
+    exhaust13();
     receive({pulse:true,finished:true,seq});receive({fail20:seq,notice:'延迟回包'});cb?.();
     return [before,current13(),starts()]
    }),['测试 3','测试 1',1],'stalled clock, wrap, disabled row, stale events');
    assert.deepEqual(await page.evaluate(()=>{
     list13();const first=queue[0][0];progress(5);
-    watch13.last-=17000;receive({tick5:true});receive({tick5:true});
+    const seq=stream;
+    for(let n=0;n<3&&watch13?.token===seq;n++){
+     watch13.last-=17000;watch13.nextPoll=0;receive({tick5:true});receive({tick5:true})
+    }
     return [index,starts(),warm.has(first)]
    }),[1,1,false],'hidden player uses the host heartbeat without reusing stuck media');
    assert.deepEqual(await page.evaluate(()=>{
@@ -80,7 +89,7 @@ process.chdir(__dirname+'/bin');
     tick13(watch13.tail+1501);return [a,index,starts()]
    }),[0,1,1],'missing ended signal');
    assert.deepEqual(await page.evaluate(()=>{
-    list13();progress(2);audioCommand('one');elapse(16001);
+    list13();progress(2);audioCommand('one');exhaust13();
     const old=[index,!!watch13,local||webTrack,starts()];audioCommand('play');
     return [...old,index,!!watch13,starts()]
    }),[0,false,false,0,0,true,1],'single repeat stops without skipping and accepts a manual retry');
@@ -103,7 +112,7 @@ process.chdir(__dirname+'/bin');
     return [new Set(names).size,names.length,!!watch13,starts()]
    }),[8,8,false,7],'bounded shuffle');
    assert.deepEqual(await page.evaluate(()=>{
-    list13(2);failure();progress(1);progress(4);elapse(16001);
+    list13(2);failure();progress(1);progress(4);exhaust13();
     return [index,!!watch13,starts()]
    }),[0,true,2],'healthy playback starts a new round');
    assert.deepEqual(await page.evaluate(()=>{
@@ -130,6 +139,46 @@ process.chdir(__dirname+'/bin');
    }
    if(service==='ne'){
     assert.deepEqual(await page.evaluate(()=>{
+     const join=(rx=[])=>receive({coop:{state:2,self:'2',others:3,peers:[['1','甲'],['3','乙'],['4','丙']],rx}});
+     join();coopTest.setMode(1);
+     const row=n=>[String(n),'曲目 '+n,'测试','3:20',false,'','open'];
+     const s={r:10,o:'1',by:'1',p:'ne',k:'k1',song:row(1),up:Array.from({length:16},(_,i)=>row(i+2)),pl:true,od:'order',at:2,q:0};
+     const packet=s=>join([['1',JSON.stringify({t:'s',s})]]);
+     packet(s);panel38(true);const before=stream;engine.currentTime=23;sent.length=0;
+     enqueue38(row(61),false);packet({...s,r:11,up:[...s.up,row(61)]});
+     $('items38').scrollTop=9999;refresh38($('items38').scrollTop);
+     const result=[$('total38').textContent,$('items38').textContent.includes('曲目 61'),
+       $('items38').textContent.includes('稍后'),queue.length,stream===before,engine.currentTime,sent.some(x=>x.includes('"t":"add"'))];
+     panel38(false);coopTest.setMode(0);return result
+    }),['预览 · 18 首',true,true,18,true,23,true],'a late request appears in the open drawer without interrupting playback');
+    assert.deepEqual(await page.evaluate(()=>{
+     receive({coop:{state:2,self:'2',others:1,peers:[['1','队友']]}});coopTest.setMode(1);
+     list13();const room=coopTest.together;
+     const snapshot={...room.state,by:'1',o:'1',r:30,k:'recovery'};
+     room.on_packet('1',{t:'s',s:snapshot});sent.length=0;
+     const seq=stream,id=queue[index][0],load=engine.dataset.load142;
+     receive({route142:id,load142:'stale',kbps142:0});
+     receive({route142:id,load142:load,kbps142:128});
+     const kbps=engine.dataset.kbps142;
+     progress(31);elapse(15999);const before=engine.currentTime;
+     elapse(16001);const normal=engine.src.endsWith('?standard');
+     engine.onloadedmetadata();const restored=engine.currentTime;
+     elapse(16001);const web=webTrack;
+     const packet={pulse:true,seq,live:true,playing:true,mediaId:id,len:200,at:0};
+     receive(packet);receive({...packet,at:31});
+     const f=[kbps,before,normal,restored,web,sent.filter(m=>m==='seek:155').length,
+       sent.some(m=>m.startsWith('coop:send:1:')),room.state.r,room.state.q,starts(),stream===seq];
+     coopTest.setMode(0);return f
+    }),['128',31,true,31,true,1,false,30,0,0,true],'ready but frozen decoder recovers locally without publishing a follower seek');
+    assert.deepEqual(await page.evaluate(()=>{
+     list13();const id=queue[index][0],load=engine.dataset.load142;
+     receive({library10:'bi'});receive({route142:id,load142:load,kbps142:0});
+     const marked=engine.dataset.standard;engine.onerror();
+     const f=[marked,webTrack,sent.filter(m=>m.startsWith('bind:')).length];
+     receive({library10:'ne'});receive({access17:'ready'});receive({ready:true,uid:'91',user:'测试'});
+     return f
+    }),['1',true,1],'a cloud route remains owned by its song across library changes, no repeated public lookup');
+    assert.deepEqual(await page.evaluate(()=>{
      resetAccount();receive({access17:'ready'});
      const row=id=>[id,'夏末','风铃','3:09',false,'','open'];
      liveTest.take({manual:true,text:'夏末 风铃',rows:[row('42'),row('BV1xx411c7mD')]});
@@ -142,10 +191,10 @@ process.chdir(__dirname+'/bin');
     assert.deepEqual(await page.evaluate(()=>{
      receive({coop:{state:2,self:'2',others:1,peers:[['1','队友']]}});coopTest.setMode(1);
      list13();progress(1);audioCommand('play');elapse(60000);const paused=index;
-     audioCommand('play');progress(3);elapse(16001);
+     audioCommand('play');progress(3);exhaust13();
      const room=coopTest.together,leader=[index,room.state.song[1]];
      const s={...room.state,by:'1',o:'1',r:99,k:'remote'};
-     room.on_packet('1',{t:'s',s});sent.length=0;progress(4);elapse(16001);
+     room.on_packet('1',{t:'s',s});sent.length=0;progress(4);exhaust13();
      const f=[paused,...leader,room.state.o,!!watch13,starts()];
      coopTest.setMode(0);return f
     }),[0,1,'测试 1','1',false,0],'only the leader advances shared playback')
