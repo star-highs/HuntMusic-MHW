@@ -50,24 +50,20 @@ pwsh -NoProfile -File dev/test-switch-webview.ps1
 
 切页集成测试在独立 WebView2 配置目录中使用静音 WAV 检查播放时钟。画幅测试的示例截图保存在 `dev/bin/*-21x9.png`。实际直播录制、多人同步和游戏内超宽屏仍需在对应设备上验收。
 
-## 卡顿记录与离线分析
+## 联机、播放和首句歌词
 
-[轻量监测说明](docs/卡顿监测.md)列出开关、触发条件和数字字段。拿到反馈文件后可以直接执行下面的命令。分析只需 Python，保持原日志不变。加 `--json` 可输出数字明细。
+主构建完成后运行以下离线测试。四人时钟和网易云音频元素均用本地数据模拟。主回归会在独立的 ImGui 环境里检查首句与下一帧，显示准备和绘制耗时。验证脚本同时检查两个 DLL 和 UI 中没有性能采样入口。
+
+```powershell
+node dev/coop142-test.cjs
+node dev/netease142-test.cjs
+```
+
+从 v1.4.2 开始，播放器和 World 均不含游戏内资源采样器。[旧版日志说明](docs/卡顿监测.md)保留 v1.4.1 的判读方法。分析现有反馈文件时只需 Python。
 
 ```powershell
 python -B -X utf8 dev/stutter-report.py "D:\反馈\一次卡顿.log"
 ```
-
-修改监测器后，在完成主构建及回归的隔离副本里运行以下检查。前三项覆盖 World、双 CLR 通信和进程资源归属。最后一项使用本机 WebView2，模拟 2K 菜单开关，并在计时结束后加入一次停顿，输出到 `dev/bin/perf/monitorExample` 内的独立配置目录。每次用新的测试名，在没有运行游戏时再测。
-
-```powershell
-pwsh -NoProfile -File dev/test-perf-world.ps1
-pwsh -NoProfile -File dev/test-stutter.ps1
-pwsh -NoProfile -File dev/test-light-resources.ps1 -WebViewDirectory dev/bin/release/nativePC/HuntMusicMod
-pwsh -NoProfile -File dev/test-perf.ps1 -Name monitorExample -Scene opening -Count 5 -Qhd -Light -ProbeStall
-```
-
-基准脚本平时关闭采样。`-Light` 模拟 Full 默认值，`-Trace` 开启详细的 `perf` CSV，两者互斥。`-Qhd` 使用 2560×1440 客户区与 1920×1080 镜像。渲染线程加载截图的独立实验见[纹理实测](dev/native/纹理实测.md)。
 
 ## 打包与更新
 
@@ -89,18 +85,9 @@ pwsh -NoProfile -File dev/test-update.ps1
 pwsh -NoProfile -File dev/test-lyric-compat.ps1 -Full140 release/v1.4.0/HuntMusic-MHW-v1.4.0-Full.zip -MeasureDraw
 pwsh -NoProfile -File dev/test-update.ps1 -StableFixture release/v1.4.0/HuntMusic-MHW-v1.4.0-Update.zip
 python -X utf8 dev/test-release-mix.py
-pwsh -NoProfile -File dev/test-gpu141.ps1
 ```
 
-GPU 校验需要可用的 D3D11 硬件和 WDDM 性能计数器。测试进程自行创建设备，只采自身和其建立的子进程。计数器不可用的机器仍可运行播放器。WebView2 的静音基准、常驻压力测试和实机 CSV 汇总见[性能对照](docs/性能对照.md)。跨版本互通和八主题绘制测试见[范围跟随验证](docs/范围跟随验证.md)。
-
-[离线查看页](dev/perf-view.html)可直接打开。要生成带数字示例的独立副本，先在非系统盘的工作区用本次 Player 录制一小段隔离测试。每次换一个未用过的测试名。导出器只接受同一构建下的测试宿主输出。查看器测试需要 Playwright 和 Edge。
-
-```powershell
-pwsh -NoProfile -File dev/test-perf.ps1 -Name menuExample -Scene menu -Count 4 -Trace
-python -X utf8 dev/export-perf-view.py dev/bin/perf/menuExample dev/bin/卡顿查看.html
-node dev/test-perf-view.cjs dev/bin/卡顿查看.html
-```
+跨版本互通和八主题绘制测试见[范围跟随验证](docs/范围跟随验证.md)。[离线查看页](dev/perf-view.html)和[性能对照](docs/性能对照.md)保留 v1.4.1 的历史数据及分析方法。
 
 若 QQ 切歌时界面偶发长间隔，可以在实验室脚本上加 `-Timeline`。它只给本地测试宿主打时间标记，按场景写出 `timeline.csv`。下例不用音乐账号。加 `-Baseline` 可对照 v1.4.0，每轮换一个测试名。
 

@@ -37,6 +37,6 @@
 沿用 AR3 的任务兼容方案
 整包使用 AR3 的 SPL 2.0.0 兼容 Core。日志出现 [HM-AR3] AutoReady loaded 表示兼容路径生效。任务记录位于 %LOCALAPPDATA%\HuntMusic\MHW\quest-trace.log。移除 nativePC\HuntMusicMod\quest-diagnostics.txt 后重启可关闭诊断。
 
-卡顿反馈
-默认约每 5 秒在后台采样，明显卡顿才写本机日志。记下时间、区域和操作，继续玩约 10 秒。按 Win + R，输入 %LOCALAPPDATA%\HuntMusic\MHW\stutters 后回车。把最新一个 HM-stutter-*.log 发来即可。没有触发时可能还没有目录。日志不含账号、歌名、网址、聊天、图像或音频，不会自动发送。
-若想保留任务阶段日志并关闭卡顿监测，退出游戏，将 nativePC\HuntMusicMod\quest-diagnostics.txt 写为单独一行 trace-only，重新启动。改回 trace 可恢复默认。
+缓冲与反馈
+内置网易云优先使用当前账号可播放的音源。遇到长时间无进度，播放器会依次尝试可用链接和账号网页播放器，尽量从原处继续。预载下一首会给正在缓冲的歌曲让路。主动暂停时不自动重试。
+反馈时请注明单独听或一起听、谁在带歌、歌曲名称、停住的秒数和最后一条提示。遇到闪退请记下时间和操作。v1.4.2 已移除性能监测器，不再写入卡顿日志，原有的任务阶段记录仍保留。
