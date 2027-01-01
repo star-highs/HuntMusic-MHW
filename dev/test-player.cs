@@ -65,6 +65,28 @@ class TestPlayer{
     string meta="{\"id\":287794,\"br\":320000,\"code\":200,\"url\":\"http://m801.music.126.net/test.mp3\",\"time\":265573,\"freeTrialInfo\":null}";
     Uri source(string payload) =>(Uri)Call(ms,"ValidateSource37","287794",payload);
     Check(source(meta)?.Scheme=="https" && source(meta.Replace("320000","128000"))==null && source(meta.Replace("320000","0"))==null && source(meta.Replace("287794","287795"))==null && source(meta.Replace("null","{}"))==null && source(meta.Replace(".net/",".net.example/"))==null,"coop8 exact bitrate / id mismatch / trial / wrong domain");
+    int quality142(string payload){
+        object[] args={"287794",payload,0};
+        var uri=(Uri)Call(ms,"ValidateSource142",args);
+        if(uri==null)return 0;
+        if(uri.Scheme!="https"||uri.Host!="m801.music.126.net")throw new Exception("cloud redirect");
+        return (int)args[2];
+    }
+    string standard142=meta.Replace("320000","128000");
+    Check(new[]{128,192,256,320}.All(n=>quality142(meta.Replace("320000",(n*1000).ToString()))==n),
+        "complete authorized MP3 responses retain actual bitrate");
+    Check(quality142(standard142.Replace("null","{}"))==0 &&
+          quality142(standard142.Replace("287794","287795"))==0 &&
+          quality142(standard142.Replace("128000","123456"))==0 &&
+          quality142(standard142.Replace("265573","0"))==0 &&
+          quality142(standard142.Replace(":200,",":403,"))==0 &&
+          quality142(standard142.Replace(".net/",".net.example/"))==0 &&
+          quality142(standard142.Replace("m801","user@m801"))==0 &&
+          quality142(standard142.Replace(".net/",".net:8080/"))==0 &&
+          quality142(standard142.Replace("test.mp3","opaque"))==0 &&
+          quality142(standard142.Replace("{","{\"type\":\"flac\","))==0 &&
+          quality142(standard142.Replace("test.mp3","opaque").Replace("{","{\"encodeType\":\"mp3\","))==128,
+        "trial, mismatched, untrusted and incompatible lower bitrate responses rejected");
     Type volume=lib.GetType("LevelBar");
     Call(volume,"Key","up");Call(volume,"Show",false,41);
     using(var level=MemoryMappedFile.OpenExisting("Local\\HuntMusic.Level."+Process.GetCurrentProcess().Id))
