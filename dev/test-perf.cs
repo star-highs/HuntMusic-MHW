@@ -34,8 +34,6 @@ class PerfBench {
                     CoreWebView2Environment.SetLoaderDllFolderPath(Environment.CurrentDirectory);
                     SwitchWebView.timeline=args.Length>4&&args[4]=="1";
                     SwitchWebView.qhd=args.Length>5&&args[5]=="1";
-                    SwitchWebView.probeStall=args.Length>6&&args[6]=="1";
-                    SwitchWebView.light=args.Length>7&&args[7]=="1";
                     await SwitchWebView.Bench(int.Parse(args[0]),int.Parse(args[1]),args[2],args[3]=="1");
                 }catch(Exception ex){Console.WriteLine(ex);Environment.ExitCode=1;}
                 finally{Application.ExitThread();}
@@ -70,7 +68,7 @@ partial class SwitchWebView {
     static int opened,live,peak;
     // Additional lab-only correlation. No game hooks or per-callback I/O.
     // All writes (including posted reader probes) run on the harness UI thread.
-    internal static bool timeline,qhd,probeStall,light;
+    internal static bool timeline,qhd;
     struct Interval {
         internal string kind;
         internal long start,end;
@@ -333,7 +331,7 @@ partial class SwitchWebView {
     }
     static void Save(){
         var data=new {version=FileVersionInfo.GetVersionInfo("HuntMusicPlayer.dll").ProductVersion,sha256=playerHash,
-               browser=CoreWebView2Environment.GetAvailableBrowserVersionString(),cores=Environment.ProcessorCount,qhd,light,
+               browser=CoreWebView2Environment.GetAvailableBrowserVersionString(),cores=Environment.ProcessorCount,qhd,
              scene=results,residency};
         File.WriteAllText("result.json",json.Serialize(data),new UTF8Encoding(false));
     }
@@ -558,11 +556,6 @@ partial class SwitchWebView {
         File.WriteAllText(Path.Combine(folder,"gameAudio37.txt"),"0");
         File.WriteAllText(Path.Combine(folder,"lyricMode.txt"),"0");
         Set(asm.GetType("Paths16"),"current",folder);
-        var trace=asm.GetType("Perf141");
-        trace?.GetMethod("Open",All).Invoke(null,new object[]{Environment.CurrentDirectory,folder,"player"});
-        var lightType=asm.GetType("Light142");
-        if(light!=(lightType!=null&&(bool)lightType.GetProperty("Enabled",All).GetValue(null)))
-            throw new Exception("Unexpected lightweight monitoring mode");
         var reader=new Thread(Reader){IsBackground=true};
         using(var gameWindow=new Form{ClientSize=qhd?new Size(2560,1440):new Size(1920,1080),ShowInTaskbar=false})
         using(panel=(Form)Activator.CreateInstance(asm.GetType("PanelMusic")))
@@ -618,51 +611,10 @@ partial class SwitchWebView {
                     await Resident(seconds>0?seconds:30);
                 }
                 Save();Validate();
-                if(probeStall){
-                    // Only in this local test process and after measured scenes.
-                    // The real panel timer is stopped by the fixture.
-                    var pulse=lightType.GetMethod("Pulse",All);
-                    var args=new object[]{true};
-                    pulse.Invoke(null,args);
-                    Thread.Sleep(155);
-                    pulse.Invoke(null,args);
-                    string dir=Path.Combine(folder,"HuntMusic","MHW","stutters");
-                    await Until(()=>Directory.Exists(dir)&&Directory.GetFiles(dir,"*.log").Length==1,4000);
-                    var file=Directory.GetFiles(dir,"*.log")[0];
-                    string report="";
-                    await Until(()=>{
-                        try{
-                            report=File.ReadAllText(file);
-                            int peak=report.LastIndexOf(",player,ui_gap,",StringComparison.Ordinal);
-                            return peak>=0&&report.LastIndexOf(",monitor,tail,",StringComparison.Ordinal)>peak;
-                        }
-                        catch(IOException){return false;}
-                    },12500);
-                    foreach(string tag in new[]{",monitor,incident,",",player,ui_gap,",",monitor,game,",",monitor,web,"})
-                        if(!report.Contains(tag))throw new Exception("No "+tag+" in automatic log");
-                    Console.WriteLine("PASS isolated 155 ms UI stall and single automatic log with process samples");
-                }
                 Console.WriteLine("PASS real WebView2, {0} silent media loads, {1} commands, {2} menu acks, peak {3} active views",loads,commands,shown,peak);
             }finally{
                 done=true;if(reader.IsAlive)reader.Join(2000);
                 tick.Stop();CallPanel("Finish33");
-                bool tracing=trace!=null&&!light&&(bool)trace.GetProperty("Enabled",All).GetValue(null);
-                trace?.GetMethod("Stop",All).Invoke(null,null);
-                if(tracing){
-                    // Only this stand-alone benchmark waits for the final CSV
-                    // batch. Game shutdown never waits on diagnostic I/O.
-                    var perfDir=Path.Combine(folder,"HuntMusic","MHW","performance");
-                    for(int i=0;i<100;i++){
-                        var files=Directory.Exists(perfDir)?Directory.GetFiles(perfDir,"player0.csv",SearchOption.AllDirectories):Array.Empty<string>();
-                        if(files.Length==1){
-                            try{
-                                using(var f=File.Open(files[0],FileMode.Open,FileAccess.Read,FileShare.None))
-                                    if(f.Length>0)break;
-                            }catch(IOException){}
-                        }
-                        Thread.Sleep(20);
-                    }
-                }
             }
         }
     }

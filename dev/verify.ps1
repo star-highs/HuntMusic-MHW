@@ -36,8 +36,17 @@ foreach($fixed in 'HuntMusicMod\HuntMusicLink.dll','plugins\HuntMusicMain.dll','
 foreach($file in @('HuntMusicMod\HuntMusicPlayer.dll','plugins\CSharp\HuntMusicWorld.dll')){
    $diff=Compare-Object (Read-Contract "$base\$file") (Read-Contract "$out\$file")
    if($diff){$diff|Format-Table; throw "DLL contract mismatch $file"}
+   $modCheck=[Mono.Cecil.ModuleDefinition]::ReadModule("$out\$file")
+   try {
+      $forbidden='Light142','Perf141','GpuCounters141','LightResources142'
+      $found=$modCheck.GetTypes() | Where-Object {$_.Name -in $forbidden}
+      if($found){throw "Removed sampler included in $file"}
+      if($modCheck.GetMemberReferences().Name -contains 'GetProcessInfos'){throw "Unexpected WebView process query in $file"}
+   } finally { $modCheck.Dispose() }
    "PASS x64 identity, references, public API and assets: $file"
 }
+if((Get-Content -Raw res_ui) -match 'INIT_LIGHT142|INIT_PERF141|clock141:|request141'){throw "Diagnostic bridge still in UI"}
+"PASS no in-process performance sampler or UI clock probe"
 python ../wish_bridges.py --verify
 if($LASTEXITCODE){throw 'Unexpected service bridge changes'}
 python ../audio13.py --verify

@@ -70,12 +70,7 @@ internal sealed class WorldHud : IDisposable {
                 Drop();loaded=f.cover;
                 if(Regex.IsMatch(Path.GetFileName(loaded),@"^HMHud5-[a-f0-9]{32}\.png$")&&
                    string.Equals(Path.GetDirectoryName(loaded),Path.TrimEndingDirectorySeparator(Path.GetTempPath()),StringComparison.OrdinalIgnoreCase)&&File.Exists(loaded)){
-                    long started=Perf141.Start;
                     tex=Renderer.LoadTexture(loaded,out uint w,out uint h);
-                    if(started!=0){
-                        bool got=tex!=TextureHandle.Invalid;
-                        Perf141.Mark(got&&w==96&&h==96?"cover_load":"cover_error",started,track,retired.Count+(got?1:0));
-                    }
                     if(w!=96||h!=96){Drop();loaded=f.cover;}
                 }
             }

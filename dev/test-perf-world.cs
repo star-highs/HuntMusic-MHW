@@ -46,25 +46,25 @@ class PerfWorldTest {
     static unsafe void Main(string[] args){
         if(args.Length==1){Prior(args[0]);return;}
         var asm=Assembly.LoadFrom("release/nativePC/plugins/CSharp/HuntMusicWorld.dll");
-        var perf=asm.GetType("Perf141",true);
+        FirstVerse.Check(asm, true);
+        foreach(var name in new[]{"Perf141","Light142","LightResources142","GpuCounters141"})
+            Check(asm.GetType(name)==null,"unexpected World sampler "+name);
         string root=Path.GetFullPath("testprefs/perf-"+Guid.NewGuid().ToString("N"));
         string marker=Path.Combine(root,"nativePC/HuntMusicMod/quest-diagnostics.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(marker));
         var trace=asm.GetType("QuestTrace",true);
-        foreach(var mode in new[]{"trace-only","off","no-screen","no-hud","no-lyrics","no-sample","perf-typo",""}){
+        foreach(var mode in new[]{"trace","trace-only","light","perf","off",""}){
             File.WriteAllText(marker,mode);
-            Invoke(perf,"Open",root,root,"world");
-            Check(!(bool)Invoke(perf,"get_Enabled"),"unexpected perf capture "+mode);
+            var tr=Activator.CreateInstance(trace,All,null,new object[]{root,root},null);
+            Check(!Directory.Exists(Path.Combine(root,"HuntMusic","MHW","stutters"))&&
+                  !Directory.Exists(Path.Combine(root,"HuntMusic","MHW","performance")),"old switch started recording");
         }
-        Check(!Directory.Exists(Path.Combine(root,"HuntMusic")),"default diagnostics should not start sampler");
         foreach(var part in new[]{"Screen","Hud","Lyrics","Sample"}){
             File.WriteAllText(marker,"perf-no-"+part.ToLowerInvariant());
             var tr=Activator.CreateInstance(trace,All,null,new object[]{root,root},null);
             foreach(var skip in new[]{"Screen","Hud","Lyrics","Sample"})
                 Check((bool)Invoke(tr,"get_Skip"+skip)==(skip==part),"unexpected skip "+part+" / "+skip);
         }
-        File.WriteAllText(marker,"perf");
-        Invoke(perf,"Open",root,root,"world");Check((bool)Invoke(perf,"get_Enabled"),"trace enabled");
         var ctx=ImGui.CreateContext();
         try{
             var io=ImGui.GetIO();io.NativePtr->IniFilename=null;
@@ -113,23 +113,6 @@ class PerfWorldTest {
                 Console.WriteLine("PASS native slider acknowledgment, stale/fallback paths, 20 shared cover changes and collapse");
             }finally{Invoke(screen,"RendererReset");Invoke(hud,"RendererReset");}
         }finally{ImGui.DestroyContext(ctx);}
-        var mark=(Action<string,long,int,long>)perf.GetMethod("Mark",All).CreateDelegate(typeof(Action<string,long,int,long>));
-        for(int i=0;i<500;i++)mark("render",Stopwatch.GetTimestamp(),3,i);
-        Invoke(perf,"Stop");
-        string[] files=Array.Empty<string>();string[] rows=Array.Empty<string>();
-        for(int retry=0;retry<125;retry++){
-            Thread.Sleep(20);
-            files=Directory.GetFiles(root,"world0.csv",SearchOption.AllDirectories);
-            if(files.Length==1){
-                using var input=new FileStream(files[0],FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
-                using var text=new StreamReader(input);
-                rows=text.ReadToEnd().Split('\n',StringSplitOptions.RemoveEmptyEntries);
-                if(rows.Length>=502)break;
-            }
-        }
-        Check(rows.Length>=502&&rows[0].Trim()=="ticks,event,duration,number,value"&&rows[1].Contains(",frequency,"),"trace header and buffer");
-        foreach(var row in rows)Check(!row.Contains("same")&&!row.Contains("artist")&&!row.Contains(root),"private value leaked");
-        Check(!(bool)Invoke(perf,"get_Enabled"),"trace stopped");
-        Console.WriteLine("PASS trace disabled by default, opt-in, filters, bounded buffer and shutdown flush");
+        Console.WriteLine("PASS no sampler in World and component isolation preserved");
     }
 }

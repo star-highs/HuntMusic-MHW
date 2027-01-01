@@ -3064,6 +3064,35 @@ public sealed class WorldLyrics : IPlugin
 		return false;
 	}
 
+	// Compile the managed draw paths during plug-in loading, before the first
+	// visible line. Do not invoke them, create an ImGui context, load a texture
+	// or start a background worker. Unsupported JITs can use normal lazy JIT.
+	private static void PrepareLyrics142()
+	{
+		const BindingFlags local = BindingFlags.DeclaredOnly | BindingFlags.Instance |
+			BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+		static void Prepare(Type type)
+		{
+			foreach (var method in type.GetMethods(local))
+			{
+				if (method.ContainsGenericParameters || method.IsAbstract) continue;
+				RuntimeHelpers.PrepareMethod(method.MethodHandle);
+			}
+		}
+		try
+		{
+			Prepare(typeof(Layer26));
+			Prepare(typeof(LineAnchor));
+			Prepare(typeof(LineAnchor.Plane));
+			Prepare(typeof(Pulse));
+			foreach (var part in typeof(Layer26).GetNestedTypes(BindingFlags.NonPublic))
+				if (part.IsValueType) Prepare(part);
+			foreach (var target in new[] { typeof(WorldHud), typeof(Screen22) })
+				RuntimeHelpers.PrepareMethod(target.GetMethod("Draw", local).MethodHandle);
+		}
+		catch (Exception) { }
+	}
+
 	public void OnLoad()
 	{
 		try
@@ -3074,6 +3103,7 @@ public sealed class WorldLyrics : IPlugin
 		{
 		}
 		pipe = new VerseChannel(Environment.ProcessId);
+		PrepareLyrics142();
 		string folderPath = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
 		intl = AddFace(folderPath, "HuntMusic21-Intl", new string[3] { "segoeuib.ttf", "arialbd.ttf", "segoeui.ttf" }, new ushort[9] { 32, 591, 768, 1327, 7680, 8191, 8192, 8303, 0 }, 34f);
 		ice28 = AddFace(folderPath, "Ice28", new string[2] { "bahnschrift.ttf", "arialbd.ttf" }, new ushort[3] { 32, 126, 0 }, 38f);

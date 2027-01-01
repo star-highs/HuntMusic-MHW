@@ -6,18 +6,14 @@ param(
     [ValidateRange(1,100)][int]$Count=20,
     [ValidateRange(0,7200)][int]$Seconds=0,
     [ValidateSet('all','menu','opening','qq','qq-auto','audio','idle','assets','guards')][string]$Scene='all',
-    [switch]$Trace,
-    [switch]$Light,
     [switch]$Qhd,
-    [switch]$ProbeStall,
     [switch]$Timeline,
     [switch]$Animation,
     [Alias('Name')][string]$RunName=''
 )
 if($BasePlayer){$BasePlayer=(Resolve-Path -LiteralPath $BasePlayer).Path;$Baseline=$true}
-if($Baseline -and ($Trace -or $Light -or $Scene -eq 'guards')){throw 'Trace, light and guards require the candidate Player'}
-if(($Trace -and $Light) -or ($ProbeStall -and !$Light)){throw 'Use one recording mode. ProbeStall requires Light.'}
-if($Scene -eq 'assets' -and ($Trace -or $Light -or $Animation -or $Seconds -or $Timeline -or $Qhd)){throw 'Assets runs only offline CPU and file fixtures'}
+if($Baseline -and $Scene -eq 'guards'){throw 'Guards require the candidate Player'}
+if($Scene -eq 'assets' -and ($Animation -or $Seconds -or $Timeline -or $Qhd)){throw 'Assets runs only offline CPU and file fixtures'}
 . "$PSScriptRoot/env.ps1"
 $kind=if($Baseline){'baseline'}else{'candidate'}
 if(!$RunName){$RunName="$kind-$(Get-Date -Format yyyyMMdd-HHmmss)"}
@@ -45,13 +41,8 @@ if($Baseline){
     Copy-Item -LiteralPath (Join-Path $pm 'HuntMusicPlayer.dll') -Destination $dll
 }
 Set-Location -LiteralPath $qa
-if($Trace -or $Light){
-    [void](New-Item -ItemType Directory -Path 'nativePC/HuntMusicMod')
-    $marker=if($Light){'trace'}else{'perf'}
-    $marker | Set-Content -Encoding ascii 'nativePC/HuntMusicMod/quest-diagnostics.txt'
-}
 & $csc /nologo /optimize /platform:x64 /main:PerfBench /r:System.Web.Extensions.dll /r:Microsoft.Web.WebView2.Core.dll /r:Microsoft.Web.WebView2.WinForms.dll /out:PerfBench.exe "$PSScriptRoot/test-switch-webview.cs" "$PSScriptRoot/test-perf.cs" "$PSScriptRoot/test-perf-assets.cs"
 if($LASTEXITCODE){throw 'Performance harness compilation failed'}
-& .\PerfBench.exe $Count $Seconds $Scene ([int]$Animation.IsPresent) ([int]$Timeline.IsPresent) ([int]$Qhd.IsPresent) ([int]$ProbeStall.IsPresent) ([int]$Light.IsPresent)
+& .\PerfBench.exe $Count $Seconds $Scene ([int]$Animation.IsPresent) ([int]$Timeline.IsPresent) ([int]$Qhd.IsPresent)
 if($LASTEXITCODE){throw 'Performance harness failed'}
 Write-Output "PASS $kind $((Get-FileHash $dll).Hash) $qa/result.json"

@@ -4,7 +4,7 @@ if($BaseWorld){$BaseWorld=(Resolve-Path -LiteralPath $BaseWorld).Path;$Baseline=
 if(!$csc){. "$PSScriptRoot/env.ps1"}
 $probe="$PWD/refs"
 $libs='System.Private.CoreLib','System.Runtime','System.Console','System.IO.MemoryMappedFiles','System.Threading.Thread','System.Collections','System.Runtime.InteropServices','System.Numerics.Vectors','System.IO.FileSystem' | ForEach-Object {"/r:$fx\$_.dll"}
-& $csc /nologo /noconfig /nostdlib /platform:x64 /unsafe $libs "/r:$probe/ImGui.NET.dll" "/r:$probe/SharpPluginLoader.Core.dll" "/out:$probe/test-perf-world.dll" ../test-perf-world.cs
+& $csc /nologo /noconfig /nostdlib /platform:x64 /unsafe $libs "/r:$probe/ImGui.NET.dll" "/r:$probe/SharpPluginLoader.Core.dll" "/out:$probe/test-perf-world.dll" ../test-perf-world.cs ../test-first-verse.cs
 if($LASTEXITCODE){throw 'build performance regression tests'}
 '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"}}}' | Set-Content "$probe/test-perf-world.runtimeconfig.json"
 $run=@()

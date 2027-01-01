@@ -8,7 +8,6 @@ if($LASTEXITCODE){ throw "world tests" }
 & "$PSScriptRoot/test-startup.ps1"
 & "$PSScriptRoot/test-hud-draw.ps1"
 & "$PSScriptRoot/test-perf-world.ps1"
-& "$PSScriptRoot/test-gpu141.ps1" -OnlyResources
 python -X utf8 "$PSScriptRoot/test-perf-report.py"
 if($LASTEXITCODE){throw 'Performance report'}
 node "$PSScriptRoot/test-perf-view.cjs" --data
