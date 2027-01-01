@@ -40,7 +40,7 @@ pwsh -NoProfile -File dev/test-ar3.ps1
 若本机尚未安装 Playwright，可先执行 `npm install --no-save --no-package-lock playwright`。下列测试使用本机 Edge 和上一步从 DLL 导出的页面。
 
 ```powershell
-foreach ($test in 'library-switch-test','shelf-test','responsive-test','check','wishes-test','hud-test','client-art-test','stall13-test','keys-test','aspect-test','update13-test','bili-pages-test') {
+foreach ($test in 'library-switch-test','shelf-test','bili-pages-test','bili-favorites-ui-test','responsive-test','check','wishes-test','hud-test','client-art-test','stall13-test','keys-test','aspect-test','update13-test','bili-pages-test') {
     node "dev/$test.cjs"
     if ($LASTEXITCODE) { throw $test }
 }
@@ -57,7 +57,15 @@ pwsh -NoProfile -File dev/test-switch-webview.ps1
 ```powershell
 node dev/coop142-test.cjs
 node dev/netease142-test.cjs
+node dev/bili-favorites-test.cjs
+node dev/heart143-test.cjs
+node dev/recover143-test.cjs
+pwsh -NoProfile -File dev/test-cloud143.ps1
 ```
+
+最后一项在隔离的 WebView2 环境中加载实际程序集，使用本地模拟响应、静音 WAV 和静音 MP3 帧。它同时检查直连与分段读取、跳过 ID3 封面、前后拖动、暂停、切歌取消、弱网切换、红心首次点击及拒绝提示，无需真实账号。
+
+内置网易云的红心写入优先调用网页登录页自带的请求方法，先只读查询本人歌单，确认归属后再提交。网页升级可能变更方法名。维护入口在 `dev/heart143-cloud.js` 的 `sendPage`。若页面没有该方法，保留原兼容方式。一次操作只允许发出一次写入，发出后仅能复查。离线测试覆盖网页方式、兼容方式、三阶段 400、身份切换与回执延迟。
 
 从 v1.4.2 开始，播放器和 World 均不含游戏内资源采样器。[旧版日志说明](docs/卡顿监测.md)保留 v1.4.1 的判读方法。分析现有反馈文件时只需 Python。
 

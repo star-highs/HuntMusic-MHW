@@ -18,7 +18,7 @@
     "runtime/nativePC/plugins/CSharp/Loader/SharpPluginLoader.Core.dll": "c886bf7a029da3405c898db8430e040873ac6064346d57ff2befc14af357dd54",
     "runtime/nativePC/plugins/CSharp/Loader/SharpPluginLoader.runtimeconfig.json": "a5243122c5de2040c50640b40c68ad2dade26121a111b9dde5b72fe6b5ee3cef",
     "runtime/nativePC/plugins/HuntMusicMain.dll": "a7f598df37d3121a85e4e9d9c6eb6c30d26d00edb95be5e6e2578b67fa8a81d9",
-    "runtime/winmm.dll": "681c00496d8cc5277a86d619ec728d4920f6fc6ddce2e63f7ac74f92d4a8fe64"
+    "runtime/winmm.dll": "8b7f95fa3fe2ca14aa93bde01b16ff5d5f547e8309ac710f6b25dd7ee4a9f87c"
   },
   "resources": {
     "res_bili": "4c3e53b71b514fedc211b8f91ee84838566f8da8302b1d928fc15cf7e37aeba2",
