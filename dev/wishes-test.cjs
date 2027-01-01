@@ -15,6 +15,9 @@ process.chdir(__dirname+'/bin');
     window.sent=[];
     window.chrome=window.chrome||{};
     window.chrome.webview={postMessage:s=>sent.push(s),addEventListener:(e,fn)=>window.receive=data=>fn({data})};
+    // The mock replaces src and cannot emit MediaSource events. The real
+    // streaming path runs in the isolated WebView2 integration suite.
+    window.MediaSource=undefined;
     const proto=HTMLMediaElement.prototype;
     proto.play=async function(){this.on=true};proto.pause=function(){this.on=false};proto.load=()=>{};
     Object.defineProperties(proto,{src:{get(){return this.url},set(v){this.url=v}},readyState:{get:()=>4},paused:{get(){return !this.on}},duration:{get:()=>189}});

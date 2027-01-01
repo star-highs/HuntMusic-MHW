@@ -1,15 +1,15 @@
 // The media address lives in the host. Only the local request number, track
 // and quality cross this bridge. A preloaded Audio keeps its number on use.
 let request142=Date.now();
-function sourceUrl142(a,id){
+function sourceUrl142(a,id,standard=false){
  const base='https://audio.huntmusic.invalid/'+id;
  if(!/^\d+$/.test(id))return base;
  a.dataset.load142=String(++request142);
- return base+'?hm142='+a.dataset.load142
+ return base+'?hm142='+a.dataset.load142+(standard?'&standard':'')
 }
 function route142(s){
  const a=engine.dataset.id===s.route142?engine:warm.get(s.route142);
- if(!a||!s.load142||a.dataset.load142!==s.load142||a.dataset.standard)return;
+ if(!a||!s.load142||a.dataset.load142!==s.load142)return;
  if(s.kbps142===0)a.dataset.standard='1';
  else{
   a.dataset.kbps142=String(s.kbps142);
@@ -32,19 +32,25 @@ function resumePrime142(){
  watch13.deferred142=false;prepareNext()
 }
 function buffering142(a){
- if(a.dataset.standard)return '网易云 · 标准链接正在缓冲…';
  if(a.dataset.kbps142)return '网易云 · '+a.dataset.kbps142+' kbps 正在缓冲…';
+ if(a.dataset.standard)return '网易云 · 标准音质正在缓冲…';
  return '正在缓冲…'
 }
 function recover142(w,now){
  if(!local||w.source!=='ne'||!w.fallback)return false;
- // A decoder may still report ready while its clock is frozen. Give it the
- // full 16 seconds. Confirmed buffering can move on at eight seconds once
- // the account request has selected a route. Errors are immediate.
+ // Try standard quality sooner if a high-quality URL was selected but
+ // the decoder has not received any audio. After playback starts, give
+ // ordinary buffering and seeking a longer grace period.
+ // Verified bytes may still be filling the decoder's initial reserve.
+ // Keep the absolute limit even if a broken source keeps returning data.
+ if(engine.pipe143&&!engine.error&&w.data143!==undefined&&now-w.data143<3000&&
+    now-w.last<14500)return false;
  const selected=w.started||engine.dataset.standard||engine.dataset.kbps142;
  const buffering=engine.readyState<3||engine.seeking;
- if(!engine.error&&now-w.last<16000&&
-    !(selected&&buffering&&now-Math.max(w.last,w.route142??0)>=8000))return false;
+ const cold=!w.started&&!engine.dataset.standard&&engine.readyState<2&&!engine.seeking;
+ const limit=cold?4500:8000;
+ if(!engine.error&&now-w.last<(cold?9500:16000)&&
+    !(selected&&buffering&&now-Math.max(w.last,w.route142??0)>=limit))return false;
  w.fallback();return true
 }
 function rememberPosition142(a,w){

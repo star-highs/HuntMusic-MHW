@@ -52,12 +52,17 @@ function cases(){
  playAt(0);assert.notEqual(engine,old);
  update({route142:'100',load142:first,kbps142:0});
  assert.equal(engine.dataset.standard,undefined,'stale preload for same id');
+ const activeLoad=engine.dataset.load142;
  result(128);playing(31);assert.match(notices.at(-1),/128 kbps/);
  flush();assert.ok(warm.has('101'),'resume preloading after playing');
  const original=engine.onerror,token=stream;
  waiting();advance(7999);assert.ok(!engine.dataset.standard);
  engine.currentTime=31.2;engine.ontimeupdate();advance(1);
- assert.equal(engine.src,'https://audio.huntmusic.invalid/100?standard');
+ assert.equal(engine.src,'https://audio.huntmusic.invalid/100?hm142='+engine.dataset.load142+'&standard');
+ assert.notEqual(engine.dataset.load142,activeLoad,'retry carries its own request nonce');
+ update({route142:'100',load142:activeLoad,kbps142:320});
+ assert.equal(engine.dataset.kbps142,undefined,'a late range reply cannot overwrite the fallback');
+ result(128);assert.equal(engine.dataset.kbps142,'128','authorized standard quality returned by the account');
  original();assert.equal(local,true,'duplicate failure stays on standard');
  engine.onloadedmetadata();assert.equal(engine.currentTime,31.2);assert.equal(broadcast,0);
  playing(32);waiting();advance(8001);assert.ok(webTrack&&!local);
@@ -83,13 +88,16 @@ function cases(){
  playing(1);flush();assert.ok(warm.has('101'));
  warm.get('101').error={code:2};playAt(1);
  assert.match(engine.src,/^https:\/\/audio\.huntmusic\.invalid\/101\?hm142=\d+$/,'retry a failed preload as a fresh choice');
- advance(15999);assert.equal(engine.dataset.standard,undefined);advance(1);
+ advance(9499);assert.equal(engine.dataset.standard,undefined);advance(1);
  assert.equal(engine.dataset.standard,'1','unresolved cold route has a deadline');
  advance(8001);assert.ok(webTrack);advance(16001);
  assert.equal(index,2);assert.equal(messages.filter(x=>x.startsWith('bind:')).length,3);
  result(320);playing(24);advance(15999);assert.ok(!engine.dataset.standard);
  advance(1);assert.equal(engine.dataset.standard,'1','ready but frozen clock also falls back');
  engine.onloadedmetadata();assert.equal(engine.currentTime,24);
+ warm.delete('100');playAt(0);result(320);advance(4499);
+ assert.equal(engine.dataset.standard,undefined);result(320);advance(1);
+ assert.equal(engine.dataset.standard,'1','no first audio data, duplicate route did not reset the clock');
  queue.push(['BV1xx411c7mD','测试','测试','3:00',false]);
  playAt(3);assert.ok(engine.src.endsWith('BV1xx411c7mD'));engine.onerror();assert.ok(webTrack);
 }

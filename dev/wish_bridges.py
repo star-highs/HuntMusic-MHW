@@ -56,12 +56,15 @@ def resource(name, digest, start, end, replacement, edits):
 
 
 def patches():
-    yield 'res_bridge', resource('res_bridge',
+    from heart143 import cloud_patch143
+    from recover143 import cloud_recover143
+    cloud = resource('res_bridge',
         '74bdf27a21cd5ae7ddb90255af69e729199eac76af8508ac8aaacea1a3e8e38b',
         '// 直播点歌：按歌名', "if(key==='got')", 'wish-cloud.js', SHELF_EDITS + [
             ('out.vol=+v===-1 ? 1/16777216 : ', 'out.vol='),
             ('function call40(path,body,again=2)', 'function call40(path,body,again=2,ms=9000)'),
             ('t=setTimeout(()=>c.abort(),9000)', 't=setTimeout(()=>c.abort(),ms)')])
+    yield 'res_bridge', cloud_recover143(cloud_patch143(cloud, dev), dev)
     yield 'res_bili', resource('res_bili',
         '4c3e53b71b514fedc211b8f91ee84838566f8da8302b1d928fc15cf7e37aeba2',
         '  const one=more=>again(', ' }\n const answers=new Map()', 'wish-bili.js', [

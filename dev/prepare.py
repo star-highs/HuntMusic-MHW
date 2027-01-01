@@ -50,6 +50,7 @@ exec(read(dev/'audio13.py'))
 exec(read(dev/'bili-pages.py'))
 exec(read(dev/'follow39.py'))
 exec(read(dev/'netease142.py'))
+exec(read(dev/'cloud-stream143.py'))
 exec(read(dev/'coop142.py'))
 version=read(root/'VERSION').strip()
 import re
@@ -63,6 +64,10 @@ ui=sub(ui,'e=>window.receiveSettings13?.(e.data)', 'e=>window.receiveUpdate13?.(
 coop+='<style>\n'+read(dev/'update13.css')+'\n</style><script>\n'+read(dev/'update13.js').replace('INIT_VERSION13',version)+'\n</script>\n'
 
 exec(read(dev/'perf.py'))
+from heart143 import patch_player143
+from recover143 import patch_recover143
+p,ui,coop=patch_player143(p,ui,coop,dev,sub,rewrite_between)
+p,ui,coop=patch_recover143(p,ui,coop,dev,sub,rewrite_between)
 put('P.cs',p)
 put('W.cs',w)
 put('res_ui',ui)

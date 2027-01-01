@@ -21,6 +21,10 @@ node "$PSScriptRoot/coop142-test.cjs"
 if($LASTEXITCODE){throw "Multiplayer clock and queue tests"}
 node "$PSScriptRoot/netease142-test.cjs"
 if($LASTEXITCODE){throw "NetEase route and deadline tests"}
+node "$PSScriptRoot/heart143-test.cjs"
+if($LASTEXITCODE){throw "Cloud favorite controls and sync"}
+node "$PSScriptRoot/recover143-test.cjs"
+if($LASTEXITCODE){throw "Cloud preload and official player fallback"}
 node ../library-test.cjs
 if($LASTEXITCODE){throw "library tests"}
 node ../wish-bili-test.cjs

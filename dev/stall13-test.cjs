@@ -12,6 +12,9 @@ process.chdir(__dirname+'/bin');
    await page.evaluate(()=>{
     window.sent=[];window.chrome=window.chrome||{};
     window.chrome.webview={postMessage:m=>sent.push(m),addEventListener:(e,f)=>window.receive=m=>f({data:m})};
+    // This test replaces the media src setter. MSE and its real sourceopen
+    // events are covered by test-cloud-stream143.cs in WebView2.
+    window.MediaSource=undefined;
     const proto=HTMLMediaElement.prototype;
     proto.play=async function(){this.active=true};proto.pause=function(){this.active=false};proto.load=()=>{};
     Object.defineProperties(proto,{
@@ -120,7 +123,7 @@ process.chdir(__dirname+'/bin');
     const before=[index,local,webTrack];elapse(QQ?32001:16001);
     if(!QQ){
      if(!BILI){
-      if(!engine.src.endsWith('?standard'))throw Error('standard retry missing');
+      if(!engine.src.endsWith('&standard'))throw Error('standard retry missing');
       elapse(16001)
      }
      if(!webTrack)throw Error('bind missing');
@@ -161,7 +164,7 @@ process.chdir(__dirname+'/bin');
      receive({route142:id,load142:load,kbps142:128});
      const kbps=engine.dataset.kbps142;
      progress(31);elapse(15999);const before=engine.currentTime;
-     elapse(16001);const normal=engine.src.endsWith('?standard');
+     elapse(16001);const normal=engine.src.endsWith('&standard');
      engine.onloadedmetadata();const restored=engine.currentTime;
      elapse(16001);const web=webTrack;
      const packet={pulse:true,seq,live:true,playing:true,mediaId:id,len:200,at:0};

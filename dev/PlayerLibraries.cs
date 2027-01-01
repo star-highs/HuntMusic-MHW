@@ -91,7 +91,7 @@ internal partial class MusicSite {
 
     void CloseLibraries10(){
         if(host10!=null)return;
-        wishEpoch++;
+        CancelBlock143();wishEpoch++;
         front10=owner10=null;
         foreach(var service in services10){
             service.shutting33=service.leaving=true;
@@ -210,12 +210,32 @@ internal partial class MusicSite {
             string mode=parts[3]=="one"?"one":"order";
             if(await Run("prepare:"+token+":"+WebLevel+":"+mode)=="true"&&Current()){
                 reason="账号音源暂时不可用";
-                string song="song:"+parts[4];
+                string song="song:"+parts[4]+":"+token;
+                var watch=Stopwatch.StartNew();
+                bool checking=false;
                 string result=await Run(song);
-                if(result=="true")return;
-                for(int j=0;result=="\"wait\""&&j<32&&Current();j++){
+                while((result=="\"wait\""||result=="\"loading\"")&&watch.ElapsedMilliseconds<7700&&Current()){
+                    checking|=result=="\"wait\"";
                     await Task.Delay(240);
-                    if(!Current()||await Run("check"+song)=="true")return;
+                    if(!Current())return;
+                    result=await Run(checking?"check"+song:song);
+                }
+                if(result=="\"login\"")reason="请确认网易云登录状态";
+                if(result=="\"blocked\"")reason="网易云官网未开放此曲播放";
+                if(result=="true"){
+                    // The click can open a dialog or silently do nothing.
+                    // Confirm progress without consuming the regular UI pulse
+                    // and without ever clicking a second time.
+                    reason="网易云官网未开始播放";
+                    long until=Math.Min(14000,watch.ElapsedMilliseconds+6000);
+                    while(Current()&&watch.ElapsedMilliseconds<until){
+                        await Task.Delay(240);
+                        if(!Current())return;
+                        var state=await Run("confirm143:"+parts[4]+":"+token);
+                        if(state=="true")return;
+                        if(state=="\"login\""){reason="请确认网易云登录状态";break;}
+                        if(state!="\"wait\"")break;
+                    }
                 }
             }
         }catch{}
@@ -312,6 +332,13 @@ internal partial class MusicSite {
         if((cmd=="list:history"||cmd=="list:historyMore"||cmd=="list:later")&&
            (Root10.desktopKeys5||!Catalog10.bili||!Catalog10.AccountReady10))return;
         if(host10!=null){if(Viewing10)Dispatch10(cmd,dismiss);return;}
+        if(cmd.StartsWith("cloudStop143:",StringComparison.Ordinal)){
+            CancelBlock143(cmd.Substring("cloudStop143:".Length));return;
+        }
+        if(cmd.StartsWith("cloudNote143:",StringComparison.Ordinal)){
+            LogBuffer143(cmd.Substring("cloudNote143:".Length));return;
+        }
+        if(cmd=="switch"||cmd=="logout"||cmd=="watch7:on")CancelBlock143();
         if(cmd=="pauseweb"||cmd=="watch7:on"||cmd=="logout"||cmd=="switch")bindEpoch10++;
         if(cmd.StartsWith("platform:",StringComparison.Ordinal)){
             if(cmd=="platform:qq"||cmd=="platform:bili"||cmd=="platform:netease")

@@ -72,6 +72,21 @@ class TestPlayer{
         if(uri.Scheme!="https"||uri.Host!="m801.music.126.net")throw new Exception("cloud redirect");
         return (int)args[2];
     }
+    var large143=meta.Replace("287794","3000000001.0").Replace("320000","320002");
+    Uri accept143(string id,string raw)=>(Uri)Call(ms,"ValidateSource37",id,raw);
+    Check(accept143("3000000001",large143)?.Scheme=="https" &&
+          accept143("3000000001",large143.Replace("3000000001.0","3000000001"))!=null &&
+          accept143("3000000001",large143.Replace(".0,", ".5,"))==null &&
+          accept143("3000000002",large143)==null &&
+          accept143("3000000001",large143.Replace("null","{}"))==null,
+          "large WebView2 IDs accept exact decimal integers only, with full permission checks");
+    Check(quality142(meta.Replace("320000","320001"))==320 &&
+          quality142(meta.Replace("320000","319999"))==320 &&
+          quality142(meta.Replace("320000","128002"))==128 &&
+          quality142(meta.Replace("320000","321000"))==0 &&
+          quality142(meta.Replace("320000","-1"))==0 &&
+          quality142(meta.Replace("test.mp3","other.flac"))==0,
+          "average bitrate tolerates encoding drift only around known MP3 rates");
     string standard142=meta.Replace("320000","128000");
     Check(new[]{128,192,256,320}.All(n=>quality142(meta.Replace("320000",(n*1000).ToString()))==n),
         "complete authorized MP3 responses retain actual bitrate");
@@ -87,6 +102,17 @@ class TestPlayer{
           quality142(standard142.Replace("{","{\"type\":\"flac\","))==0 &&
           quality142(standard142.Replace("test.mp3","opaque").Replace("{","{\"encodeType\":\"mp3\","))==128,
         "trial, mismatched, untrusted and incompatible lower bitrate responses rejected");
+    bool validPart(string header,long length,int start,int count) =>
+        (bool)Call(ms,"ValidBlock143",header,length,start,count,0);
+    Check(validPart("bytes 0-24575/123456",24576,0,24576) &&
+          validPart("bytes 24576-28599/28600",4024,24576,24576) &&
+          !validPart("bytes 0-24575/123456",24000,0,24576) &&
+          !validPart("bytes 0-24575/123456",24576,100,24576) &&
+          !validPart("bytes 0-24575/1200",24576,0,24576) &&
+          !validPart("bytes 0-24575/*",24576,0,24576) &&
+          !validPart("bytes 0-0/299999999",1,0,1) &&
+          !validPart("bytes 0-999999/1000000",1000000,0,1000000),
+          "cloud range boundaries, length, final block and memory cap");
     Type volume=lib.GetType("LevelBar");
     Call(volume,"Key","up");Call(volume,"Show",false,41);
     using(var level=MemoryMappedFile.OpenExisting("Local\\HuntMusic.Level."+Process.GetCurrentProcess().Id))
