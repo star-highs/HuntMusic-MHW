@@ -55,6 +55,17 @@ def resource(name, digest, start, end, replacement, edits):
     return (script[:left] + body + '\n' + script[right:]).encode('utf8')
 
 
+def bili_favorites(script):
+    # resource() has already checked the original coop8 digest and normalized lines.
+    s = script.decode('utf8')
+    left = s.index(' const usable=m=>')
+    right = s.index(' async function album(', left)
+    start = s.index(' async function shelf(put){', right)
+    end = s.index(' const AREA=', start)
+    directory = (dev / 'bili-favorites.js').read_text(encoding='utf-8-sig').rstrip()
+    return (s[:left] + directory + '\n' + s[right:start] + s[end:]).encode('utf8')
+
+
 def patches():
     from heart143 import cloud_patch143
     from recover143 import cloud_recover143
@@ -65,9 +76,17 @@ def patches():
             ('function call40(path,body,again=2)', 'function call40(path,body,again=2,ms=9000)'),
             ('t=setTimeout(()=>c.abort(),9000)', 't=setTimeout(()=>c.abort(),ms)')])
     yield 'res_bridge', cloud_recover143(cloud_patch143(cloud, dev), dev)
-    yield 'res_bili', resource('res_bili',
+    bili = resource('res_bili',
         '4c3e53b71b514fedc211b8f91ee84838566f8da8302b1d928fc15cf7e37aeba2',
         '  const one=more=>again(', ' }\n const answers=new Map()', 'wish-bili.js', [
+            ("if(key==='mine')return open('mine',shelf);",
+             "if(key==='mine')return favorites143('mine');"),
+            (r"if(/^s\d+$/.test(id))return open(route,put=>season(id.slice(1),put));",
+             "if(id==='followed')return favorites143(route);"),
+            (r"return /^\d+$/.test(id)?open(route,put=>folder(id,put)):false",
+             r"return /^[sf]?[1-9]\d{0,18}$/.test(id)?favorites143(route,id):false"),
+            ("async function counts(rows){", "async function counts(rows,live=()=>true){"),
+            ("while(i<rows.length){", "while(i<rows.length&&live()){"),
             ("if(id==='later')return open(route,later);",
              "if(id==='later'||id==='history'||id==='historyMore')return personal13(id);"),
             (""" async function later(put){
@@ -82,9 +101,11 @@ def patches():
     if(history13&&history13.owner13!==me?.uid)history13=null;
     let page=out.shift();
     while(page?.owner13&&page.owner13!==me?.uid)page=out.shift();"""),
-            ("{credentials:path.startsWith('https:')?", "{cache:path.includes('/history/')||path.endsWith('/nav')?'no-store':'default',credentials:path.startsWith('https:')?"),
+            ("{credentials:path.startsWith('https:')?", "{cache:path.includes('/history/')||path.includes('/fav/')||path.endsWith('/nav')?'no-store':'default',credentials:path.startsWith('https:')?"),
             ('// 直播点歌：按歌名找几个视频，不要太长的合集，单集的排在前面', '// 点歌与普通搜索共用视频排序，BV 号直达'),
             ('if(n>=3||[-404,-400,-403,', 'if(n>=3||[-352,-412,412,429,-404,-400,-403,')])
+
+    yield 'res_bili', bili_favorites(bili)
 
 
 if __name__ == '__main__':

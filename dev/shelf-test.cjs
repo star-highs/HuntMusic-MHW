@@ -17,7 +17,7 @@ const dir=process.argv[2]||path.join(__dirname,'bin');
    await p.evaluate(()=>{
     receive({access17:'ready'});receive({ready:true,user:'听歌的人',uid:'123'});
     window.samples=(made=48,saved=176,unknown=0)=>({
-     route:'mine',rows:[],cards:Array.from({length:made+saved+unknown},(_,i)=>[
+     route:'mine',owner13:account,rows:[],cards:Array.from({length:made+saved+unknown},(_,i)=>[
       String(10000+i),['喜欢的音乐','夏日回声','我的年度歌单 · 2026','月度歌单','夜行列车','雨天的咖啡馆 · 和风轻音乐'][i%6]+' '+(i+1),
       '',i<made?'创建':i<made+saved?'收藏':'',i*3
      ])
@@ -31,7 +31,12 @@ const dir=process.argv[2]||path.join(__dirname,'bin');
     };
     openShelf()
    });
-   if(service!=='ne'){
+   if(service==='bi'){
+    assert.deepEqual(await p.evaluate(()=>[shelfState(),$('grid').childElementCount<32]),[
+     [['我创建的224',true,false],['我追的合集/收藏夹',false,false]],true]);
+    assert.deepEqual(errors,[]);await p.close();continue
+   }
+   if(service==='qq'){
     assert.deepEqual(await p.evaluate(()=>[$('shelf10').hidden,$('grid').childElementCount]),[true,224]);
     assert.deepEqual(errors,[]);await p.close();continue
    }
@@ -79,7 +84,7 @@ const dir=process.argv[2]||path.join(__dirname,'bin');
      observations.push([library10(),$('shelf10').hidden,route,+($('grid').lastChild?.dataset.tile??-1)])
     }
     return observations
-   }),[['qq',true,'mine',-1],['bi',true,'mine',-1],['ne',false,'mine',175]]);
+   }),[['qq',true,'mine',-1],['bi',false,'mine',7],['ne',false,'mine',175]]);
    await p.click('#grid .card:last-child');
    await p.waitForFunction(()=>sent.includes('list:10223'));
    assert.equal(await p.evaluate(()=>$('shelf10').hidden),true);

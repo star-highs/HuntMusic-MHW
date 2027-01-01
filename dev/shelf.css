@@ -14,6 +14,20 @@
 #shelf10 button:focus-visible,#grid .card[data-tile]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #grid .card[data-tile]{width:100%;scroll-margin-top:62px}
 #grid .card[data-tile] small{display:block;line-height:18px}
+body.bili .hasShelf10 #heading,#shelf10 button span:empty{display:none}
+body.bili #shelf10{margin-left:0}
+#biliFilter143{flex:0 1 208px;min-width:134px;max-width:25%;height:32px;
+ padding:5px 11px;margin-left:4px;font-size:13px;border-radius:18px;
+ color:var(--fg);background:#ffffff8c;border:1px solid var(--hair);outline:none}
+#biliFilter143:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--glass)}
+#biliFilter143::placeholder{color:var(--muted)}
+#biliFilter143::-webkit-search-cancel-button{cursor:pointer}
+body.bili #shelf10 button[aria-pressed=true]{background:linear-gradient(115deg,#df4075,#c12c64)}
+body.bili #grid .art[data-kind]::after{content:attr(data-kind);position:absolute;z-index:1;
+ top:7px;left:7px;padding:0 8px;color:white;background:#211928c9;border:1px solid #fff4;
+ border-radius:8px;font-size:12px;line-height:21px;font-weight:500}
+body.bili #grid .card[data-tile] small{display:flex;gap:7px;white-space:nowrap;align-items:baseline}
+body.bili #grid .card[data-tile] em{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;font-style:normal}
 @media(max-width:1050px){
  #shelf10{margin-left:2px;gap:1px}
  #shelf10 button{font-size:12px;padding:4px 8px;gap:4px}

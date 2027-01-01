@@ -29,6 +29,8 @@ node ../library-test.cjs
 if($LASTEXITCODE){throw "library tests"}
 node ../wish-bili-test.cjs
 if($LASTEXITCODE){throw "video request tests"}
+node ../bili-favorites-test.cjs
+if($LASTEXITCODE){throw "Bilibili created and followed directories"}
 node ../bili-history-test.cjs
 if($LASTEXITCODE){throw "Bilibili history and watch later tests"}
 & $csc /nologo /platform:x64 /out:test-pipe.exe ../test-pipe.cs

@@ -1,26 +1,11 @@
 // Isolated, synthetic Bilibili UI packets. All requests and media are mocked.
-const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
 process.chdir(__dirname+'/bin');
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
   const page=await browser.newPage({viewport:{width:960,height:540}});
-  const errors=[];
-  page.setDefaultTimeout(4000);
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',r=>r.abort());
-  await page.evaluate(()=>{
-   window.sent=[];window.chrome=window.chrome||{};
-   chrome.webview={postMessage:m=>sent.push(m),addEventListener:(t,f)=>window.receive=m=>f({data:m})};
-   const media=HTMLMediaElement.prototype;
-   media.play=async function(){this.on13=true};media.pause=function(){this.on13=false};media.load=()=>{};
-   Object.defineProperties(media,{
-    src:{set(v){this.url13=v},get(){return this.url13||''}},paused:{get(){return !this.on13}},
-    readyState:{get(){return 4}},duration:{get(){return 300}},
-    currentTime:{get(){return this.at13||0},set(t){this.at13=t}}
-   })
-  });
-  await page.setContent(fs.readFileSync('bi.html','utf8'));
+  const errors=await require('./bili-ui-fixture.cjs')(page);
   const test=(fn,arg)=>page.evaluate(fn,arg);
   const history='aside [data-tab="list:history"]',later='aside [data-tab="list:later"]';
   const click=s=>page.locator(s).click();
@@ -41,7 +26,7 @@ process.chdir(__dirname+'/bin');
    });
    window.emit13=(...args)=>receive({page:packet13(...args)});
    window.noHistory13=()=>!sent.some(x=>x.startsWith('list:history'));
-   login13('bi');receive({page:{route:'mine',rows:[],cards:[]}})
+   login13('bi');receive({page:{route:'mine',owner13:'73',rows:[],cards:[]}})
   });
   await page.waitForTimeout(400);
   assert.equal(await test(()=>noHistory13()),true);

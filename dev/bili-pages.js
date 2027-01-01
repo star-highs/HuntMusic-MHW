@@ -3,8 +3,19 @@
 function biTitle13(x){
  return x==='list:history'?'历史记录':x==='list:later'?'稍后再看':''
 }
+// Remember the final directory while a card is already open. Returning
+// should neither discard the later pages nor fetch the whole directory again.
+function rememberFavorites143(p,key,pages,times){
+ if(key!=='bi'||!pages||!['mine','list:followed'].includes(p.route)||p.error)return false;
+ if((p.partial23||p.limited)&&pages.get(p.route)?.cards?.length>p.cards.length)return true;
+ pages.set(p.route,p);shelf10.backgroundCount(p);
+ if(p.partial23)times.delete(p.route);else times.set(p.route,Date.now());
+ while(pages.size>24)pages.delete(pages.keys().next().value);
+ return true
+}
 function ownsPage13(p,key,uid){
- if(!biTitle13(p.route))return true;
+ const favorite=p.route==='list:followed'||/^list:[sf]\d+$/.test(p.route);
+ if(!favorite&&!biTitle13(p.route)&&!(key==='bi'&&(p.route==='mine'||p.owner13)))return true;
  if(key!=='bi')return false;
  if(!p.owner13)return !!p.error&&!p.rows.length&&!p.cards.length;
  return !!uid&&String(uid)===p.owner13
